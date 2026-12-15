@@ -679,6 +679,37 @@
     .diagram-card { padding: 16px; display: flex; flex-direction: column; justify-content: center; }
     .diagram-frame { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid rgba(125, 211, 252, 0.24); }
     .diagram-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .diagram-hit {
+      position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4;
+      background: transparent; border: none; cursor: pointer;
+      display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .diagram-hit.left { left: 0; }
+    .diagram-hit.right { right: 0; }
+    .diagram-hit-pill {
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(3, 10, 22, 0.84); border: 1px solid rgba(186, 230, 253, 0.35);
+      color: #cbd5e1; font-family: inherit; font-size: 11px; font-weight: 800;
+      transition: all 240ms ease;
+    }
+    .diagram-hit:hover .diagram-hit-pill { border-color: rgba(56, 189, 248, 0.8); color: #fff; }
+    .diagram-hit.active-left .diagram-hit-pill {
+      background: rgba(14, 165, 233, 0.28); border-color: #38bdf8; color: #fff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+    .diagram-hit.active-right .diagram-hit-pill {
+      background: rgba(16, 185, 129, 0.26); border-color: #34d399; color: #ecfdf5;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+    }
+    .feat-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
+    }
+    .feat-top-row .feat-icon { margin-bottom: 0; }
+    .feat-metric {
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 800;
+      padding: 4px 9px; border-radius: 999px;
+      background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.36); color: #7dd3fc;
+    }
     .diagram-highlight { position: absolute; top: 0; bottom: 0; width: 50%; pointer-events: none; transition: left 420ms cubic-bezier(0.22, 1, 0.36, 1), border-color 350ms ease, box-shadow 350ms ease; border: 2px solid rgba(56, 189, 248, 0.85); border-radius: 16px; }
     .diagram-highlight.mode-mirror { left: 0%; border-color: rgba(56, 189, 248, 0.92); box-shadow: inset 0 0 42px rgba(56, 189, 248, 0.25); }
     .diagram-highlight.mode-direct { left: 50%; border-color: rgba(52, 211, 153, 0.92); box-shadow: inset 0 0 42px rgba(16, 185, 129, 0.25); }
@@ -935,8 +966,9 @@
         </div>
 
         <div class="nav-right">
-          <button type="button" class="sfx-toggle" id="sfxBtn" title="Bật/tắt âm thanh vũ trụ 3D (nghe cực đã qua tai nghe)">
-            <span id="sfxIcon">🔇</span> <span id="sfxLabel">Âm thanh 3D</span>
+          <button type="button" class="sfx-toggle" id="sfxBtn" title="Bật/tắt âm thanh vũ trụ 3D (nghe qua tai nghe)">
+            <svg id="sfxIconSvg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <span id="sfxLabel">Âm thanh 3D</span>
           </button>
           <a href="#tai-ve" class="btn btn-primary magnetic-btn" style="padding: 9px 18px; font-size: 13px;">
             Tải V1.0
@@ -957,15 +989,16 @@
             Điều khiển điện thoại chơi game bằng <span class="galaxy-text">Chuột &amp; Bàn Phím PC</span> siêu mượt
           </h1>
           <p class="hero-desc">
-            <strong>SEA Shark Mouse</strong> kết nối trực tiếp điện thoại Android với laptop/PC qua cáp USB hoặc Wi-Fi — mang lại cảm giác kéo tâm đầm, đa chạm 10 ngón độc lập và độ trễ cực thấp như đang chơi trên giả lập chuyên nghiệp, dùng chính sức mạnh điện thoại thật của bạn.
+            Kết nối điện thoại Android với PC qua USB hoặc Wi-Fi — kéo tâm đầm chuẩn PC, đa chạm 10 ngón độc lập, độ trễ cực thấp.
           </p>
           <div class="hero-actions">
             <a href="#tai-ve" class="btn btn-primary magnetic-btn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Tải &amp; Trải Nghiệm Ngay
+              Tải SEA Shark
             </a>
             <a href="#rig-3d" class="btn btn-ghost magnetic-btn">
-              🧊 Khám Phá Mô Hình 3D
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              Kiến trúc 3D
             </a>
           </div>
           <div class="hero-stats">
@@ -1025,12 +1058,21 @@
           <div class="shark-glass rig3d-shell">
             <div class="rig3d-controls">
               <div class="rig3d-pills">
-                <button type="button" class="rig-pill" id="btnRigNormal">📱 Góc nhìn chuẩn</button>
-                <button type="button" class="rig-pill active" id="btnRigExplode">✨ Tách lớp X-Ray 3D</button>
-                <button type="button" class="rig-pill" id="btnRigReset">↻ Đặt lại góc xoay</button>
+                <button type="button" class="rig-pill" id="btnRigNormal">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>
+                  Góc chuẩn
+                </button>
+                <button type="button" class="rig-pill active" id="btnRigExplode">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                  X-Ray 3D
+                </button>
+                <button type="button" class="rig-pill" id="btnRigReset">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  Đặt lại
+                </button>
               </div>
-              <div class="mono" style="font-size:11.5px; color:#7dd3fc; font-weight:700;">
-                4 LAYERS • RAW INPUT → 10-TOUCH → 120HZ
+              <div class="mono" style="font-size:11px; color:#7dd3fc; font-weight:700;">
+                4 LAYERS • RAW → 10-TOUCH → 120HZ
               </div>
             </div>
 
@@ -1102,42 +1144,33 @@
           <div class="steps-grid">
             <article class="shark-glass step-card tilt-card reveal">
               <div class="step-num">01</div>
-              <h3>Kết nối điện thoại với PC</h3>
-              <p>Bật <strong>Gỡ lỗi USB</strong> trên điện thoại rồi cắm cáp vào máy tính (hoặc chuyển 1 chạm sang Wi-Fi). SEA Shark tự nhận diện thiết bị ngay lập tức.</p>
+              <h3>Cắm cáp USB / Wi-Fi</h3>
+              <p>Bật Gỡ lỗi USB, cắm vào PC — tự nhận diện ngay không cần Root.</p>
             </article>
 
             <article class="shark-glass step-card tilt-card reveal">
               <div class="step-num">02</div>
-              <h3>Chọn chế độ chơi phù hợp</h3>
-              <p>Bấm <strong>Bắt đầu</strong> và chọn 1 trong 2 chế độ: <strong>Chiếu màn hình lên PC</strong> (hình lớn 120 FPS) hoặc <strong>Điều khiển không xuất màn</strong> (0ms delay, siêu mát máy).</p>
+              <h3>Chọn chế độ chạy</h3>
+              <p><strong>Chiếu màn 120 FPS</strong> lên PC hoặc <strong>Không xuất màn 0ms</strong> siêu mát.</p>
             </article>
 
             <article class="shark-glass step-card tilt-card reveal">
               <div class="step-num">03</div>
-              <h3>Chỉnh HUD &amp; chiến mượt như PC</h3>
-              <p>Bấm <span class="mono" style="color:#7dd3fc">F2</span> để kéo thả vị trí nút bấm khớp game của bạn, tinh chỉnh độ nhạy X/Y ngay trên <strong>Bong bóng nổi</strong> và tận hưởng cảm giác bắn siêu đầm.</p>
+              <h3>Chỉnh HUD &amp; Chiến</h3>
+              <p>Bấm <span class="mono" style="color:#7dd3fc">F2</span> kéo thả nút, chỉnh nhanh độ nhạy X/Y trên Bong bóng nổi.</p>
             </article>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE DUAL-MODE SHOWCASE -->
+    <!-- INTERACTIVE DUAL-MODE SHOWCASE (Click Directly on Left/Right Device in Image!) -->
     <section id="che-do">
       <div class="container">
         <div class="sec-head reveal">
           <span class="sec-kicker scramble-text" data-text="TƯƠNG TÁC TRỰC QUAN">TƯƠNG TÁC TRỰC QUAN</span>
-          <h2>2 Chế độ độc quyền — chọn theo nhu cầu của bạn</h2>
-          <p>Nhấn chuyển qua lại giữa 2 chế độ bên dưới để xem cách SEA Shark truyền tín hiệu giữa điện thoại và máy tính.</p>
-        </div>
-
-        <div class="mode-switcher reveal">
-          <button type="button" class="mode-tab active-mirror" id="btnMirror">
-            <span>🖥️</span> Chế độ Chiếu Màn Hình (Mặc định)
-          </button>
-          <button type="button" class="mode-tab" id="btnDirect">
-            <span>⚡</span> Chế độ Điều Khiển Không Xuất Màn (0ms)
-          </button>
+          <h2>2 Chế độ độc quyền</h2>
+          <p>Chạm trực tiếp vào <strong>bên trái</strong> hoặc <strong>bên phải</strong> trong ảnh bên dưới để so sánh 2 chế độ.</p>
         </div>
 
         <div class="dual-layout reveal">
@@ -1146,10 +1179,12 @@
               <img src="./assets/dual-mode.jpg" alt="Sơ đồ 2 chế độ hoạt động của SEA Shark Mouse" />
               <div class="diagram-dim mode-mirror" id="diagramDim"></div>
               <div class="diagram-highlight mode-mirror" id="diagramHL"></div>
-            </div>
-            <div class="diagram-captions">
-              <span id="capMirror" class="on-mirror">◀ Chiếu màn hình lên PC (120 FPS)</span>
-              <span id="capDirect">Điều khiển trực tiếp không xuất màn (0ms) ▶</span>
+              <button type="button" class="diagram-hit left active-left" id="btnMirror" aria-label="Chọn chế độ Chiếu màn hình">
+                <span class="diagram-hit-pill">Chiếu màn • 120 FPS</span>
+              </button>
+              <button type="button" class="diagram-hit right" id="btnDirect" aria-label="Chọn chế độ Không xuất màn 0ms">
+                <span class="diagram-hit-pill">Không xuất màn • 0ms</span>
+              </button>
             </div>
           </div>
 
@@ -1171,10 +1206,16 @@
           <div class="shark-glass usb3d-card">
             <div class="rig3d-controls">
               <div class="rig3d-pills">
-                <button type="button" class="rig-pill active" id="btnUsbMirror">⚡ Luồng 2 chiều (Chiếu màn 120 FPS)</button>
-                <button type="button" class="rig-pill" id="btnUsbDirect">🚀 Luồng 1 chiều 0ms (Không xuất màn)</button>
+                <button type="button" class="rig-pill active" id="btnUsbMirror">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  Luồng 2 chiều (120 FPS)
+                </button>
+                <button type="button" class="rig-pill" id="btnUsbDirect">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Luồng 1 chiều (0ms)
+                </button>
               </div>
-              <div class="mono" style="font-size:11.5px; color:#6ee7b7; font-weight:700;" id="usb3dStat">
+              <div class="mono" style="font-size:11px; color:#6ee7b7; font-weight:700;" id="usb3dStat">
                 VIDEO 120FPS ⇄ RAW TOUCH &lt;1.5MS
               </div>
             </div>
@@ -1202,51 +1243,69 @@
 
         <div class="features-grid">
           <article class="shark-glass feat-card tilt-card reveal">
-            <div class="feat-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg>
+            <div class="feat-top-row">
+              <div class="feat-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg>
+              </div>
+              <span class="feat-metric">500Hz</span>
             </div>
-            <h3>Kéo tâm đầm &amp; Raw Input 500Hz</h3>
-            <p>Đọc thẳng dữ liệu cảm biến chuột Windows, hỗ trợ tăng tốc vẩy và tách riêng độ nhạy khi bắn giúp kéo tâm chuẩn xác, không giật khựng.</p>
+            <h3>Kéo tâm Raw Input</h3>
+            <p>Đọc thẳng cảm biến chuột, tách riêng độ nhạy khi bắn cực đầm.</p>
           </article>
 
           <article class="shark-glass feat-card tilt-card reveal">
-            <div class="feat-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            <div class="feat-top-row">
+              <div class="feat-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+              </div>
+              <span class="feat-metric">10 ID</span>
             </div>
-            <h3>Đa chạm 10 Pointer độc lập</h3>
-            <p>Vừa di chuyển WASD, vừa xoay tâm, vừa bắn và bấm kỹ năng cùng lúc không bao giờ bị xung đột hay mất chạm giữa giao tranh.</p>
+            <h3>Đa chạm độc lập</h3>
+            <p>WASD, kéo tâm, bắn và kỹ năng chạy song song không xung đột.</p>
           </article>
 
           <article class="shark-glass feat-card tilt-card reveal">
-            <div class="feat-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg>
+            <div class="feat-top-row">
+              <div class="feat-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg>
+              </div>
+              <span class="feat-metric">1 CHẠM</span>
             </div>
-            <h3>Bong Bóng chỉnh nhanh trong game</h3>
-            <p>Điều chỉnh độ nhạy X/Y, độ nhạy khi bắn, tắt màn hình điện thoại, fix kẹt tâm <span class="mono" style="color:#7dd3fc">F4</span> hay bật/tắt HUD chỉ bằng 1 chạm mà không cần thoát trận.</p>
+            <h3>Bong Bóng chỉnh nhanh</h3>
+            <p>Chỉnh X/Y, tắt màn ĐT và fix kẹt tâm <span class="mono" style="color:#7dd3fc">F4</span> ngay trong trận.</p>
           </article>
 
           <article class="shark-glass feat-card tilt-card reveal">
-            <div class="feat-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <div class="feat-top-row">
+              <div class="feat-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+              <span class="feat-metric">F2 HUD</span>
             </div>
-            <h3>Trình chỉnh HUD kéo thả trực quan</h3>
-            <p>Hỗ trợ đầy đủ nút đơn, nút lặp, nút vuốt, nút xoay tự do cho bánh xe vật phẩm, làm mượt joystick và nhớ kích thước cửa sổ tự động.</p>
+            <h3>HUD kéo thả tự do</h3>
+            <p>Nút đơn, lặp, vuốt, xoay tự do, làm mượt joystick &amp; nhớ cỡ cửa sổ.</p>
           </article>
 
           <article class="shark-glass feat-card tilt-card reveal">
-            <div class="feat-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <div class="feat-top-row">
+              <div class="feat-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </div>
+              <span class="feat-metric">AUTO</span>
             </div>
-            <h3>Tối ưu điện thoại tự hoàn nguyên</h3>
-            <p>Tùy chọn tắt hiệu ứng Android, giảm độ sáng hoặc tắt hẳn màn hình điện thoại giúp máy mát rượi — thoát chiếu tự trả về 100% cài đặt gốc.</p>
+            <h3>Tối ưu điện thoại</h3>
+            <p>Tắt hiệu ứng &amp; hạ sáng giúp mát máy — thoát ra tự về gốc 100%.</p>
           </article>
 
           <article class="shark-glass feat-card tilt-card reveal">
-            <div class="feat-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div class="feat-top-row">
+              <div class="feat-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <span class="feat-metric">HWID</span>
             </div>
-            <h3>Bản quyền chuẩn &amp; Update 1 chạm</h3>
-            <p>Kích hoạt nhanh theo mã Key cá nhân, tự động kiểm tra và cập nhật phiên bản mới trực tiếp trong app mà không cần tải thủ công.</p>
+            <h3>Bảo mật &amp; Auto-Update</h3>
+            <p>Khóa bản quyền theo phần cứng &amp; tự động cập nhật phiên bản mới.</p>
           </article>
         </div>
       </div>
@@ -1353,7 +1412,7 @@
     let droneStarted = false;
     let chimeTimer = null;
     const sfxBtn = document.getElementById("sfxBtn");
-    const sfxIcon = document.getElementById("sfxIcon");
+    const sfxIconSvg = document.getElementById("sfxIconSvg");
 
     function initCosmicAudio() {
       if (audioCtx) return;
@@ -1500,7 +1559,11 @@
     sfxBtn.addEventListener("click", () => {
       sfxEnabled = !sfxEnabled;
       sfxBtn.classList.toggle("on", sfxEnabled);
-      sfxIcon.textContent = sfxEnabled ? "🌌" : "🔇";
+      if (sfxIconSvg) {
+        sfxIconSvg.innerHTML = sfxEnabled
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      }
       if (sfxEnabled) {
         initCosmicAudio();
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
@@ -1736,35 +1799,33 @@
     }, { threshold: 0.4 });
     document.querySelectorAll(".count-up").forEach((el) => counterIO.observe(el));
 
-    /* ───── 6. Interactive Dual-Mode Switcher ───── */
+    /* ───── 6. Interactive Dual-Mode Switcher (Click directly on Left/Right Device in Image) ───── */
     const MODE_DATA = {
       mirror: {
-        badge: "MẶC ĐỊNH • HÌNH LỚN SẮC NÉT",
+        badge: "MẶC ĐỊNH • HÌNH LỚN 120 FPS",
         badgeStyle: "background:rgba(14,165,233,0.18);border:1px solid rgba(56,189,248,0.5);color:#7dd3fc;",
-        title: "Chế độ Chiếu Màn Hình lên PC",
-        lead: "Chiếu toàn bộ hình ảnh và âm thanh từ điện thoại lên màn hình lớn của laptop/PC ở tốc độ lên tới 120 FPS.",
+        title: "Chế độ Chiếu Màn Hình",
+        lead: "Chiếu hình & âm thanh điện thoại lên màn hình PC sắc nét.",
         points: [
-          "Chơi trên màn hình lớn cực đã mắt, dễ quan sát địch ở tầm xa.",
-          "Hỗ trợ tắt hẳn màn hình điện thoại khi đang chiếu giúp máy mát và tiết kiệm pin.",
-          "Truyền âm thanh game thẳng ra loa/tai nghe máy tính qua cáp USB.",
-          "Tự nhớ vị trí & kích thước cửa sổ ngang/dọc theo từng thiết bị."
+          "Chơi màn hình lớn, quan sát xa rõ nét.",
+          "Tắt được màn hình ĐT giúp mát máy & đỡ tốn pin.",
+          "Tự nhớ vị trí & kích thước cửa sổ ngang/dọc."
         ],
-        m1Label: "Tốc độ khung hình", m1Val: "Lên tới 120 FPS",
-        m2Label: "Phù hợp nhất cho", m2Val: "Chơi màn lớn / Stream"
+        m1Label: "Khung hình", m1Val: "120 FPS",
+        m2Label: "Phù hợp", m2Val: "Màn lớn / Stream"
       },
       direct: {
         badge: "SIÊU TỐC • 0MS VIDEO DELAY",
         badgeStyle: "background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;",
-        title: "Chế độ Điều Khiển Không Xuất Màn",
-        lead: "Tắt hoàn toàn luồng nén video — bạn nhìn trực tiếp trên điện thoại và điều khiển bằng chuột, bàn phím PC với độ trễ bằng 0.",
+        title: "Điều Khiển Không Xuất Màn",
+        lead: "Nhìn thẳng màn hình ĐT — điều khiển chuột & phím PC trễ 0ms.",
         points: [
-          "Độ trễ hình ảnh 0ms tuyệt đối vì không phải nén/giải mã video.",
-          "Điện thoại siêu mát, không tụt FPS kể cả khi chơi liên tục nhiều giờ.",
-          "Chạy cực nhẹ trên mọi laptop/PC yếu (gần như 0% tải CPU/GPU).",
-          "Vẫn có cửa sổ điều khiển Cosmic, Bong bóng nổi & chỉnh HUD (F2) đầy đủ."
+          "Độ trễ hình ảnh 0ms tuyệt đối, không nén video.",
+          "Điện thoại siêu mát, không tụt FPS khi chơi lâu.",
+          "Chạy cực nhẹ trên mọi laptop yếu, đủ HUD & Bong bóng."
         ],
-        m1Label: "Độ trễ truyền hình", m1Val: "0ms (Trực tiếp)",
-        m2Label: "Phù hợp nhất cho", m2Val: "Leo rank / Máy yếu"
+        m1Label: "Trễ hình ảnh", m1Val: "0ms Trực tiếp",
+        m2Label: "Phù hợp", m2Val: "Leo rank / Máy yếu"
       }
     };
 
@@ -1772,20 +1833,16 @@
     const btnDirect = document.getElementById("btnDirect");
     const diagramHL = document.getElementById("diagramHL");
     const diagramDim = document.getElementById("diagramDim");
-    const capMirror = document.getElementById("capMirror");
-    const capDirect = document.getElementById("capDirect");
     const detailCard = document.getElementById("modeDetailCard");
 
     function setMode(mode, withSound = false) {
       const d = MODE_DATA[mode];
       const isDirect = mode === "direct";
-      btnMirror.className = "mode-tab" + (!isDirect ? " active-mirror" : "");
-      btnDirect.className = "mode-tab" + (isDirect ? " active-direct" : "");
+      btnMirror.className = "diagram-hit left" + (!isDirect ? " active-left" : "");
+      btnDirect.className = "diagram-hit right" + (isDirect ? " active-right" : "");
       diagramHL.className = "diagram-highlight " + (isDirect ? "mode-direct" : "mode-mirror");
       diagramDim.className = "diagram-dim " + (isDirect ? "mode-direct" : "mode-mirror");
-      capMirror.className = !isDirect ? "on-mirror" : "";
-      capDirect.className = isDirect ? "on-direct" : "";
-      if (withSound) playTone(isDirect ? 520 : 420, isDirect ? 860 : 620, 0.1, "triangle", 0.06);
+      if (withSound) playTone(isDirect ? 520 : 420, isDirect ? 860 : 620, 0.12, "triangle", 0.06);
 
       detailCard.innerHTML = `
         <div>
