@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEA Shark Mouse — Pro Android Aim Engine | Flagship 3D Experience</title>
+  <link rel="icon" type="image/png" href="./assets/shark-shield.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @property --border-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --bg: #02050d;
+      --sky: #38bdf8;
+      --cyan: #22d3ee;
+      --blue: #2563eb;
+      --emerald: #34d399;
+      --text: #eef6ff;
+      --muted: #94a9c8;
+      --glass-tint: rgba(8, 17, 35, 0.48);
+      --glass-blur: blur(22px) saturate(190%);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ───── 1. Cinematic Warp Preloader ───── */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 48%, #071938 0%, #020612 62%, #010308 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .preloader.hide {
+      opacity: 0;
+      transform: scale(1.14);
+      pointer-events: none;
+    }
+    .pre-emblem {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pre-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      border-top-color: #38bdf8;
+      border-right-color: rgba(52, 211, 153, 0.7);
+      animation: spinSlow 1.2s linear infinite;
+      box-shadow: 0 0 34px rgba(56, 189, 248, 0.42);
+    }
+    .pre-ring-inner {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(34, 211, 238, 0.65);
+      animation: spinRev 2.8s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinRev { to { transform: rotate(-360deg); } }
+    .pre-emblem img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.9));
+      animation: prePulse 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes prePulse { from { transform: scale(0.94); } to { transform: scale(1.06); } }
+    .pre-title { font-size: 13px; font-weight: 900; letter-spacing: 3.5px; text-transform: uppercase; color: #bae6fd; }
+    .pre-bar-wrap { width: 240px; height: 4px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); overflow: hidden; }
+    .pre-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #0284c7, #38bdf8, #34d399); box-shadow: 0 0 16px #38bdf8; transition: width 75ms linear; }
+    .pre-pct { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; color: #38bdf8; }
+
+    /* ───── 2. Scroll Progress Laser + Ambient Cursor Aura ───── */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%; z-index: 120;
+      background: linear-gradient(90deg, #0284c7, #38bdf8 55%, #34d399);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.95);
+      pointer-events: none;
+    }
+    .cursor-aura {
+      position: fixed; width: 380px; height: 380px; border-radius: 50%;
+      pointer-events: none; z-index: 1; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.13) 0%, rgba(37, 99, 235, 0.04) 45%, transparent 72%);
+      opacity: 0; transition: opacity 400ms ease; will-change: left, top;
+    }
+    @media (hover: none) { .cursor-aura { display: none; } }
+
+    /* ───── 3. Real-Time 3D Warp-Space Backdrop ───── */
+    .cosmic-backdrop {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #02050d;
+    }
+    .cosmic-backdrop img {
+      position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover;
+      opacity: 0.44; filter: contrast(1.1) brightness(0.84);
+      transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.05);
+      transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .cosmic-vignette {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 78% 58% at 50% 16%, rgba(14, 165, 233, 0.20), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 75%, rgba(37, 99, 235, 0.16), transparent 65%),
+        linear-gradient(180deg, rgba(2, 5, 13, 0.45) 0%, rgba(2, 5, 13, 0.76) 55%, rgba(2, 5, 13, 0.95) 100%);
+    }
+    #space3dCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    /* ───── 4. Liquid-Glass Cards + 3D Tilt + Orbiting Neon Border ───── */
+    .shark-glass {
+      position: relative; isolation: isolate; border-radius: 26px;
+      border: 1.5px solid rgba(186, 230, 253, 0.22);
+      background: var(--glass-tint);
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow:
+        0 24px 60px -14px rgba(0, 0, 0, 0.75),
+        0 0 34px rgba(14, 165, 233, 0.11),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.30),
+        inset 0 -1.5px 3px rgba(56, 189, 248, 0.18);
+      transform-style: preserve-3d;
+      transform: perspective(1050px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0);
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms ease, box-shadow 380ms ease;
+      overflow: hidden; will-change: transform;
+    }
+    .shark-glass::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0;
+      transition: opacity 320ms ease;
+      background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.24), rgba(34, 211, 238, 0.06) 40%, transparent 72%);
+    }
+    .shark-glass::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.14) 48%, rgba(125, 211, 252, 0.10) 53%, transparent 72%);
+      transform: translateX(-145%) skewX(-22deg);
+      transition: transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .shark-glass:hover {
+      border-color: rgba(125, 211, 252, 0.58);
+      box-shadow:
+        0 32px 74px -14px rgba(0, 0, 0, 0.84),
+        0 0 48px rgba(56, 189, 248, 0.28),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.44),
+        inset 0 -2px 4px rgba(56, 189, 248, 0.34);
+    }
+    .shark-glass:hover::before { opacity: 1; }
+    .shark-glass:hover::after { transform: translateX(185%) skewX(-22deg); }
+    .shark-glass.tilting { transition: transform 85ms linear, border-color 300ms ease, box-shadow 300ms ease; }
+    .shark-glass > * { position: relative; z-index: 2; }
+
+    .neon-orbit-border {
+      position: relative; border-radius: 30px; padding: 2px;
+      background: conic-gradient(
+        from var(--border-angle),
+        rgba(56, 189, 248, 0.12) 0deg,
+        rgba(56, 189, 248, 0.98) 60deg,
+        rgba(52, 211, 153, 0.88) 115deg,
+        rgba(37, 99, 235, 0.22) 170deg,
+        rgba(56, 189, 248, 0.10) 270deg,
+        rgba(56, 189, 248, 0.12) 360deg
+      );
+      animation: orbitBorder 4.8s linear infinite;
+      box-shadow: 0 26px 70px -15px rgba(14, 165, 233, 0.32);
+    }
+    @keyframes orbitBorder { to { --border-angle: 360deg; } }
+    .neon-orbit-border > .shark-glass { border-radius: 28px; border: none; height: 100%; }
+
+    /* ───── Typography ───── */
+    .galaxy-text {
+      background: linear-gradient(100deg, #ffffff 0%, #bae6fd 26%, #38bdf8 50%, #e0f2fe 68%, #60a5fa 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shimmerText 4.8s linear infinite;
+    }
+    @keyframes shimmerText { to { background-position: 220% center; } }
+    .mono { font-family: "JetBrains Mono", monospace; }
+
+    /* ───── Shell ───── */
+    .page-content {
+      position: relative; z-index: 2; opacity: 0; transform: scale(0.98);
+      transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .page-content.ready { opacity: 1; transform: scale(1); }
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* ───── Navbar ───── */
+    .navbar-wrap { position: sticky; top: 16px; z-index: 60; padding: 0 20px; }
+    .navbar {
+      max-width: 1140px; margin: 0 auto; padding: 11px 20px; border-radius: 22px;
+      border: 1.5px solid rgba(186, 230, 253, 0.25);
+      background: rgba(5, 13, 27, 0.70);
+      backdrop-filter: blur(22px) saturate(185%); -webkit-backdrop-filter: blur(22px) saturate(185%);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+    .brand-logo-wrap { position: relative; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; }
+    .brand-logo-wrap::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1px dashed rgba(56, 189, 248, 0.6); animation: spinSlow 14s linear infinite; }
+    .brand-logo-wrap img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.75)); }
+    .brand-title { font-size: 16px; font-weight: 900; letter-spacing: 0.6px; line-height: 1.1; }
+    .brand-sub { font-size: 9.5px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { color: #c7dbf4; text-decoration: none; font-size: 13px; font-weight: 700; transition: color 220ms ease; }
+    .nav-links a:hover { color: #38bdf8; }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+
+    .sfx-toggle {
+      padding: 8px 12px; border-radius: 14px;
+      border: 1px solid rgba(186, 230, 253, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      color: #bae6fd; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 220ms ease;
+    }
+    .sfx-toggle.on {
+      border-color: rgba(52, 211, 153, 0.6);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
+    }
+
+    /* ───── Buttons ───── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 12px 24px; border-radius: 16px; font-size: 14px; font-weight: 800;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, background 260ms ease;
+      will-change: transform;
+    }
+    .btn-primary {
+      background: linear-gradient(95deg, #0284c7, #0ea5e9 45%, #38bdf8);
+      color: #fff;
+      box-shadow: 0 10px 32px rgba(14, 165, 233, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .btn-primary:hover { box-shadow: 0 18px 42px rgba(56, 189, 248, 0.68), inset 0 1px 1px rgba(255, 255, 255, 0.6); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06); color: #dbeafe;
+      border: 1.5px solid rgba(186, 230, 253, 0.28); backdrop-filter: blur(12px);
+    }
+    .btn-ghost:hover { background: rgba(56, 189, 248, 0.16); border-color: rgba(125, 211, 252, 0.65); color: #fff; }
+
+    /* ───── Hero ───── */
+    .hero { padding: 60px 0 46px; }
+    .hero-grid { display: grid; grid-template-columns: 1.02fr 1.15fr; gap: 38px; align-items: center; }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7; font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+      margin-bottom: 20px; box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.6; } }
+    .hero h1 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 900; line-height: 1.13; letter-spacing: -0.02em; margin-bottom: 18px; }
+    .hero-desc { font-size: 15.5px; color: var(--muted); max-width: 520px; margin-bottom: 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat-chip { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(186, 230, 253, 0.20); background: rgba(8, 18, 36, 0.6); backdrop-filter: blur(14px); }
+    .stat-chip strong { display: block; font-size: 19px; font-weight: 900; color: #38bdf8; line-height: 1.2; }
+    .stat-chip span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .hero-visual { padding: 14px; overflow: visible; }
+    .hero-img-wrap { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 9; background: #030712; border: 1px solid rgba(125, 211, 252, 0.28); transform: translateZ(14px); }
+    .hero-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .hero-visual:hover .hero-img-wrap img { transform: scale(1.04); }
+    /* Animated Energy Pulses flowing along the USB cable right on top of the Hero Illustration! */
+    .hero-cable-fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cable-pulse-1 {
+      stroke-dasharray: 28 190;
+      animation: cableFlow 1.6s linear infinite;
+    }
+    .cable-pulse-2 {
+      stroke-dasharray: 18 200;
+      animation: cableFlowRev 1.9s linear infinite;
+    }
+    @keyframes cableFlow {
+      from { stroke-dashoffset: 218; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes cableFlowRev {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 218; }
+    }
+    .floating-tag {
+      position: absolute; padding: 7px 13px; border-radius: 12px; z-index: 3;
+      border: 1px solid rgba(125, 211, 252, 0.48); background: rgba(4, 12, 26, 0.86);
+      backdrop-filter: blur(12px); font-size: 11px; font-weight: 800; color: #e0f2fe;
+      display: flex; align-items: center; gap: 7px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.68);
+      transform: translateZ(38px);
+      animation: floatY 4.5s ease-in-out infinite;
+    }
+    .floating-tag.tl { top: 14px; left: 14px; }
+    .floating-tag.br { bottom: 14px; right: 14px; animation-delay: 1.6s; border-color: rgba(52, 211, 153, 0.58); color: #a7f3d0; }
+    @keyframes floatY { 0%, 100% { transform: translateZ(38px) translateY(0); } 50% { transform: translateZ(38px) translateY(-6px); } }
+
+    /* ───── Section Header ───── */
+    section { padding: 58px 0; }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 38px; }
+    .sec-kicker { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 2.4px; text-transform: uppercase; color: var(--sky); margin-bottom: 10px; }
+    .sec-head h2 { font-size: clamp(24px, 3.2vw, 38px); font-weight: 900; line-height: 1.18; margin-bottom: 12px; }
+    .sec-head p { font-size: 14.5px; color: var(--muted); }
+
+    /* ───── NEW: REAL 3D INTERACTIVE HARDWARE RIG + X-RAY EXPLODED VIEW ───── */
+    .rig3d-shell {
+      padding: 24px;
+    }
+    .rig3d-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .rig3d-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .rig-pill {
+      padding: 9px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(186, 230, 253, 0.25);
+      background: rgba(6, 15, 32, 0.72);
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 260ms ease;
+    }
+    .rig-pill:hover { border-color: rgba(56, 189, 248, 0.65); color: #fff; }
+    .rig-pill.active {
+      background: linear-gradient(95deg, rgba(14, 165, 233, 0.34), rgba(16, 185, 129, 0.26));
+      border-color: rgba(56, 189, 248, 0.9);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+    }
+
+    .stage3d-viewport {
+      position: relative;
+      height: 440px;
+      border-radius: 22px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background:
+        radial-gradient(ellipse 68% 62% at 50% 52%, rgba(14, 165, 233, 0.18), rgba(3, 8, 22, 0.94) 72%),
+        #020612;
+      perspective: 1150px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage3d-viewport:active { cursor: grabbing; }
+
+    /* 3D Perspective Grid Floor */
+    .stage3d-grid {
+      position: absolute;
+      width: 140%;
+      height: 140%;
+      top: 15%;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+      background-size: 42px 42px;
+      transform: rotateX(68deg) translateZ(-120px);
+      mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 10%, transparent 72%);
+      -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 10%, transparent 72%);
+      pointer-events: none;
+    }
+
+    /* 3D Orbitable Phone Stack */
+    .phone3d-rig {
+      position: relative;
+      width: 440px;
+      height: 215px;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--rig-rx, 18deg)) rotateY(var(--rig-ry, -22deg));
+      transition: transform 140ms ease-out;
+    }
+    .phone3d-rig.smooth { transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .p3d-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      transform-style: preserve-3d;
+      transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease, box-shadow 500ms ease;
+    }
+
+    /* Layer 1: Base Chassis + USB Glow */
+    .p3d-chassis {
+      background: linear-gradient(145deg, #0b162c, #040914 60%, #081326);
+      border: 2px solid rgba(125, 211, 252, 0.45);
+      box-shadow: 0 36px 70px rgba(0, 0, 0, 0.85), 0 0 42px rgba(14, 165, 233, 0.25);
+      transform: translateZ(0px);
+    }
+    .exploded .p3d-chassis { transform: translateZ(-55px); }
+
+    /* USB-C glowing cable stub on right edge */
+    .p3d-usb-port {
+      position: absolute;
+      right: -28px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 22px;
+      border-radius: 0 8px 8px 0;
+      background: linear-gradient(90deg, #0ea5e9, #22d3ee);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.9);
+    }
+    .p3d-usb-beam {
+      position: absolute;
+      right: -180px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 152px;
+      height: 4px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #38bdf8, #34d399, transparent);
+      box-shadow: 0 0 18px #38bdf8;
+      overflow: hidden;
+    }
+    .p3d-usb-beam::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, #fff, transparent);
+      animation: beamFlow 1.2s linear infinite;
+    }
+
+    /* Layer 2: Display Screen (120Hz Android) */
+    .p3d-screen {
+      inset: 9px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.22), rgba(4, 10, 24, 0.95) 75%),
+        linear-gradient(125deg, #06142b, #030815);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      transform: translateZ(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .exploded .p3d-screen { transform: translateZ(5px); }
+    .p3d-screen-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.10) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .p3d-screen-shield {
+      width: 68px; height: 68px; object-fit: contain;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.85));
+      opacity: 0.9;
+    }
+
+    /* Layer 3: Multi-Touch 10 Pointer Matrix */
+    .p3d-touch-layer {
+      inset: 9px;
+      border-radius: 22px;
+      border: 1.5px dashed rgba(52, 211, 153, 0.55);
+      background: rgba(16, 185, 129, 0.05);
+      transform: translateZ(26px);
+      pointer-events: none;
+    }
+    .exploded .p3d-touch-layer { transform: translateZ(65px); box-shadow: 0 0 26px rgba(52, 211, 153, 0.22); }
+
+    .p3d-touch-dot {
+      position: absolute;
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid #34d399;
+      background: rgba(52, 211, 153, 0.22);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.8);
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", monospace; font-size: 8px; font-weight: 800; color: #ecfdf5;
+    }
+
+    /* Layer 4: Floating Holographic HUD Keycaps */
+    .p3d-hud-layer {
+      inset: 9px;
+      border-radius: 22px;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      background: rgba(14, 165, 233, 0.04);
+      transform: translateZ(42px);
+      pointer-events: none;
+    }
+    .exploded .p3d-hud-layer { transform: translateZ(125px); box-shadow: 0 0 32px rgba(56, 189, 248, 0.28); }
+
+    .p3d-key {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(125, 211, 252, 0.92);
+      background: radial-gradient(circle at 35% 30%, rgba(14, 165, 233, 0.42), rgba(4, 14, 30, 0.92));
+      color: #f0f9ff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+      transform: translate(-50%, -50%);
+    }
+    .p3d-key small {
+      font-size: 6.5px;
+      color: #7dd3fc;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+    .p3d-key.fire {
+      width: 44px;
+      height: 44px;
+      border-color: #34d399;
+      background: radial-gradient(circle at 35% 30%, rgba(16, 185, 129, 0.48), rgba(4, 24, 24, 0.92));
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.75);
+      color: #ecfdf5;
+    }
+    .p3d-key.scope {
+      width: 38px;
+      height: 38px;
+      border-color: #38bdf8;
+    }
+    .p3d-key.aim-core {
+      width: 42px;
+      height: 42px;
+      border: 2px dashed #22d3ee;
+      background: rgba(6, 26, 46, 0.72);
+    }
+    /* 3D Virtual WASD Analog Joystick Ring */
+    .p3d-wasd-ring {
+      position: absolute;
+      left: 19%;
+      top: 66%;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px dashed rgba(56, 189, 248, 0.78);
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.18), rgba(3, 10, 24, 0.6));
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+      transform: translate(-50%, -50%);
+    }
+    .p3d-wasd-ring span {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(6, 18, 38, 0.94);
+      border: 1.5px solid #7dd3fc;
+      color: #fff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .p3d-wasd-ring .w { top: -8px; left: 50%; transform: translateX(-50%); }
+    .p3d-wasd-ring .s { bottom: -8px; left: 50%; transform: translateX(-50%); }
+    .p3d-wasd-ring .a { left: -8px; top: 50%; transform: translateY(-50%); }
+    .p3d-wasd-ring .d { right: -8px; top: 50%; transform: translateY(-50%); }
+    .p3d-wasd-ring .knob {
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 18px; height: 18px; border-color: #34d399; background: rgba(52, 211, 153, 0.35);
+      box-shadow: 0 0 12px #34d399;
+    }
+
+    .p3d-layer-tag {
+      position: absolute;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(3, 10, 22, 0.90);
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9px;
+      font-weight: 800;
+      color: #7dd3fc;
+      opacity: 0;
+      transition: opacity 400ms ease;
+      white-space: nowrap;
+    }
+    .exploded .p3d-layer-tag { opacity: 1; }
+
+    .stage3d-caption {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(4, 11, 24, 0.84);
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #bae6fd;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* ───── 3 Steps with Animated Energy Beam ───── */
+    .steps-wrap { position: relative; }
+    .energy-beam {
+      position: absolute; top: 50%; left: 8%; right: 8%; height: 2px;
+      background: rgba(56, 189, 248, 0.14); overflow: hidden; z-index: 0; pointer-events: none;
+    }
+    .energy-beam::after {
+      content: ""; position: absolute; top: 0; left: -30%; width: 30%; height: 100%;
+      background: linear-gradient(90deg, transparent, #38bdf8, #34d399, transparent);
+      box-shadow: 0 0 16px #38bdf8; animation: beamFlow 2.6s linear infinite;
+    }
+    @keyframes beamFlow { 0% { left: -30%; } 100% { left: 100%; } }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; z-index: 1; }
+    .step-card { padding: 28px 24px; }
+    .step-num {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(37, 99, 235, 0.25));
+      border: 1.5px solid rgba(125, 211, 252, 0.58);
+      display: flex; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 800; color: #e0f2fe;
+      margin-bottom: 18px; box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
+    }
+    .step-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; color: #fff; }
+    .step-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* ───── Dual-Mode Showcase ───── */
+    .mode-switcher { display: flex; justify-content: center; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; }
+    .mode-tab {
+      padding: 12px 22px; border-radius: 16px; border: 1.5px solid rgba(186, 230, 253, 0.22);
+      background: rgba(8, 17, 34, 0.6); color: #b7cce6; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; gap: 9px; transition: all 280ms ease;
+    }
+    .mode-tab:hover { border-color: rgba(125, 211, 252, 0.55); color: #fff; }
+    .mode-tab.active-mirror { background: linear-gradient(95deg, rgba(14, 165, 233, 0.32), rgba(37, 99, 235, 0.34)); border-color: rgba(56, 189, 248, 0.85); color: #fff; box-shadow: 0 0 26px rgba(56, 189, 248, 0.35); }
+    .mode-tab.active-direct { background: linear-gradient(95deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.30)); border-color: rgba(52, 211, 153, 0.85); color: #fff; box-shadow: 0 0 26px rgba(16, 185, 129, 0.32); }
+    .dual-layout { display: grid; grid-template-columns: 1.2fr 0.95fr; gap: 24px; align-items: stretch; }
+    .diagram-card { padding: 16px; display: flex; flex-direction: column; justify-content: center; }
+    .diagram-frame { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid rgba(125, 211, 252, 0.24); }
+    .diagram-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .diagram-highlight { position: absolute; top: 0; bottom: 0; width: 50%; pointer-events: none; transition: left 420ms cubic-bezier(0.22, 1, 0.36, 1), border-color 350ms ease, box-shadow 350ms ease; border: 2px solid rgba(56, 189, 248, 0.85); border-radius: 16px; }
+    .diagram-highlight.mode-mirror { left: 0%; border-color: rgba(56, 189, 248, 0.92); box-shadow: inset 0 0 42px rgba(56, 189, 248, 0.25); }
+    .diagram-highlight.mode-direct { left: 50%; border-color: rgba(52, 211, 153, 0.92); box-shadow: inset 0 0 42px rgba(16, 185, 129, 0.25); }
+    .diagram-dim { position: absolute; top: 0; bottom: 0; width: 50%; background: rgba(2, 5, 13, 0.56); pointer-events: none; transition: left 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .diagram-dim.mode-mirror { left: 50%; }
+    .diagram-dim.mode-direct { left: 0%; }
+    .diagram-captions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; text-align: center; font-size: 12px; font-weight: 800; }
+    .diagram-captions span { padding: 6px 10px; border-radius: 10px; color: var(--muted); transition: all 260ms ease; }
+    .diagram-captions span.on-mirror { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .diagram-captions span.on-direct { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .mode-detail-card { padding: 28px 26px; display: flex; flex-direction: column; justify-content: space-between; }
+    .mode-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; width: fit-content; margin-bottom: 14px; }
+    .mode-detail-card h3 { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+    .mode-detail-card p.lead { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .mode-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .mode-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: #dbeafe; }
+    .mode-list li .check { flex-shrink: 0; width: 20px; height: 20px; border-radius: 7px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; margin-top: 2px; }
+    .mode-meter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 14px; border-top: 1px solid rgba(186, 230, 253, 0.14); }
+    .meter-box { padding: 10px 12px; border-radius: 14px; background: rgba(5, 12, 26, 0.65); border: 1px solid rgba(186, 230, 253, 0.14); }
+    .meter-box small { display: block; font-size: 10.5px; color: var(--muted); }
+    .meter-box strong { font-size: 14px; font-weight: 900; }
+
+    /* ───── 3D Interactive USB Fiber Data Pipeline Stage (Phone <-> PC) ───── */
+    .usb3d-card { padding: 22px; }
+    .usb3d-viewport {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1.5px solid rgba(56, 189, 248, 0.36);
+      background: radial-gradient(ellipse 72% 65% at 50% 48%, rgba(14, 165, 233, 0.16), rgba(3, 8, 20, 0.96) 76%), #020612;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .usb3d-viewport:active { cursor: grabbing; }
+    #usb3dCanvas { position: relative; z-index: 2; width: 100%; height: 100%; display: block; }
+    .usb3d-legend {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(4, 11, 24, 0.86);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      font-size: 11px;
+      font-weight: 800;
+      color: #e0f2fe;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .usb3d-legend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* 3D Floating Depth for Feature Cards */
+    .feat-icon, .step-num { transform: translateZ(26px); }
+    .feat-card h3, .step-card h3 { transform: translateZ(18px); }
+    .feat-card p, .step-card p { transform: translateZ(10px); }
+
+    /* ───── Feature Grid ───── */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feat-card { padding: 26px 24px; }
+    .feat-icon {
+      width: 46px; height: 46px; border-radius: 15px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(37, 99, 235, 0.18));
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      display: flex; align-items: center; justify-content: center;
+      color: #7dd3fc; margin-bottom: 16px; box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+    }
+    .feat-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .feat-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* ───── FAQ ───── */
+    .faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { border-radius: 20px; border: 1.5px solid rgba(186, 230, 253, 0.20); background: rgba(8, 17, 34, 0.56); backdrop-filter: blur(18px); overflow: hidden; transition: border-color 260ms ease; }
+    .faq-item.open { border-color: rgba(56, 189, 248, 0.55); }
+    .faq-q { width: 100%; background: none; border: none; color: var(--text); padding: 18px 22px; font-family: inherit; font-size: 15px; font-weight: 800; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .faq-q .chev { transition: transform 280ms ease; color: var(--sky); font-size: 18px; line-height: 1; }
+    .faq-item.open .faq-q .chev { transform: rotate(180deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height 320ms ease, padding 320ms ease; padding: 0 22px; font-size: 13.8px; color: var(--muted); }
+    .faq-item.open .faq-a { max-height: 220px; padding: 0 22px 18px; }
+
+    /* ───── CTA ───── */
+    .cta-box { padding: 48px 32px; text-align: center; }
+    .cta-shield { width: 82px; height: 82px; object-fit: contain; margin: 0 auto 18px; display: block; filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.78)); animation: floatY 4.5s ease-in-out infinite; }
+    .cta-box h2 { font-size: clamp(24px, 3.3vw, 36px); font-weight: 900; margin-bottom: 12px; }
+    .cta-box p { max-width: 560px; margin: 0 auto 26px; color: var(--muted); font-size: 14.5px; }
+
+    footer { padding: 28px 0 42px; text-align: center; font-size: 12.5px; color: #6b82a4; border-top: 1px solid rgba(186, 230, 253, 0.10); margin-top: 24px; }
+
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 720ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .hero-grid, .dual-layout { grid-template-columns: 1fr; }
+      .steps-grid, .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links, .energy-beam { display: none; }
+      .phone3d-rig { width: 320px; height: 162px; }
+    }
+    @media (max-width: 620px) {
+      .container { padding: 0 14px; }
+      .navbar-wrap { top: 10px; padding: 0 10px; }
+      .navbar { padding: 9px 12px; border-radius: 18px; }
+      .brand-title { font-size: 14px; }
+      .brand-sub { font-size: 8.5px; letter-spacing: 1.4px; }
+      .sfx-toggle span#sfxLabel { display: none; }
+      .hero { padding: 28px 0 32px; }
+      .hero h1 { font-size: 27px; }
+      .hero-desc { font-size: 14px; }
+      .hero-actions .btn { width: 100%; }
+      .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-chip { padding: 9px 8px; text-align: center; }
+      .stat-chip strong { font-size: 15px; }
+      .stat-chip span { font-size: 10px; }
+      .floating-tag { font-size: 9.5px; padding: 5px 9px; }
+      section { padding: 38px 0; }
+      .steps-grid, .features-grid { grid-template-columns: 1fr; }
+      .rig3d-shell, .usb3d-card { padding: 14px; }
+      .rig3d-pills { width: 100%; }
+      .rig-pill { flex: 1; justify-content: center; padding: 8px 10px; font-size: 11.5px; }
+      .stage3d-viewport { height: 310px; perspective: 900px; }
+      .phone3d-rig { width: 256px; height: 130px; }
+      .exploded .p3d-chassis { transform: translateZ(-32px); }
+      .exploded .p3d-screen { transform: translateZ(4px); }
+      .exploded .p3d-touch-layer { transform: translateZ(42px); }
+      .exploded .p3d-hud-layer { transform: translateZ(82px); }
+      .p3d-wasd-ring { width: 54px; height: 54px; }
+      .p3d-wasd-ring span { width: 15px; height: 15px; font-size: 7.5px; }
+      .p3d-key { width: 26px; height: 26px; font-size: 8px; }
+      .p3d-key.fire { width: 32px; height: 32px; }
+      .p3d-key.scope, .p3d-key.aim-core { width: 30px; height: 30px; }
+      .p3d-key small { font-size: 5.5px; }
+      .p3d-layer-tag { font-size: 7.5px; padding: 2px 6px; }
+      .stage3d-caption { font-size: 10px; padding: 5px 12px; white-space: normal; text-align: center; width: 92%; }
+      .usb3d-viewport { height: 310px; }
+      .usb3d-legend { font-size: 9.5px; gap: 8px; padding: 6px 10px; white-space: normal; width: 92%; border-radius: 14px; }
+      .mode-tab { width: 100%; justify-content: center; font-size: 12.5px; padding: 10px 14px; }
+      .diagram-captions { font-size: 10.5px; }
+      .cta-box { padding: 32px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Cinematic Warp Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="pre-emblem">
+      <div class="pre-ring-outer"></div>
+      <div class="pre-ring-inner"></div>
+      <img src="./assets/shark-shield.png" alt="SEA Shark" />
+    </div>
+    <div class="pre-title">SEA SHARK 3D ENGINE</div>
+    <div class="pre-bar-wrap"><div class="pre-bar-fill" id="preFill"></div></div>
+    <div class="pre-pct" id="prePct">0%</div>
+  </div>
+
+  <!-- 2. Scroll Progress Laser + Ambient Cursor Aura -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
+
+  <!-- 3. Real-Time 3D Warp-Space Backdrop -->
+  <div class="cosmic-backdrop" id="cosmicBackdrop" aria-hidden="true">
+    <img src="./assets/cosmic-bg.jpg" alt="" />
+    <div class="cosmic-vignette"></div>
+    <canvas id="space3dCanvas"></canvas>
+  </div>
+
+  <div class="page-content" id="pageContent">
+    <!-- Sticky Navbar -->
+    <div class="navbar-wrap">
+      <nav class="navbar">
+        <a href="#" class="brand">
+          <div class="brand-logo-wrap">
+            <img src="./assets/shark-shield.png" alt="SEA Shark Mouse" />
+          </div>
+          <div>
+            <div class="brand-title">SEA <span class="galaxy-text">SHARK</span> MOUSE</div>
+            <div class="brand-sub">PRO ANDROID AIM ENGINE</div>
+          </div>
+        </a>
+
+        <div class="nav-links">
+          <a href="#rig-3d">Mô hình 3D</a>
+          <a href="#usb-3d">Luồng dữ liệu 3D</a>
+          <a href="#che-do">2 Chế độ</a>
+          <a href="#tinh-nang">Tính năng</a>
+          <a href="#faq">Hỏi đáp</a>
+        </div>
+
+        <div class="nav-right">
+          <button type="button" class="sfx-toggle" id="sfxBtn" title="Bật/tắt âm thanh vũ trụ 3D (nghe cực đã qua tai nghe)">
+            <span id="sfxIcon">🔇</span> <span id="sfxLabel">Âm thanh 3D</span>
+          </button>
+          <a href="#tai-ve" class="btn btn-primary magnetic-btn" style="padding: 9px 18px; font-size: 13px;">
+            Tải V1.0
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <div class="pill-badge">
+            <span class="pulse-dot"></span>
+            Cắm Cáp USB • Không Cần Root • Chuẩn PC
+          </div>
+          <h1>
+            Điều khiển điện thoại chơi game bằng <span class="galaxy-text">Chuột &amp; Bàn Phím PC</span> siêu mượt
+          </h1>
+          <p class="hero-desc">
+            <strong>SEA Shark Mouse</strong> kết nối trực tiếp điện thoại Android với laptop/PC qua cáp USB hoặc Wi-Fi — mang lại cảm giác kéo tâm đầm, đa chạm 10 ngón độc lập và độ trễ cực thấp như đang chơi trên giả lập chuyên nghiệp, dùng chính sức mạnh điện thoại thật của bạn.
+          </p>
+          <div class="hero-actions">
+            <a href="#tai-ve" class="btn btn-primary magnetic-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Tải &amp; Trải Nghiệm Ngay
+            </a>
+            <a href="#rig-3d" class="btn btn-ghost magnetic-btn">
+              🧊 Khám Phá Mô Hình 3D
+            </a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-chip">
+              <strong class="mono count-up" data-prefix="< " data-target="1.5" data-decimals="1" data-suffix="ms">&lt; 1.5ms</strong>
+              <span>Phản hồi Raw Input</span>
+            </div>
+            <div class="stat-chip">
+              <strong class="mono count-up" data-target="120" data-decimals="0" data-suffix=" FPS">120 FPS</strong>
+              <span>Chiếu hình USB mượt</span>
+            </div>
+            <div class="stat-chip">
+              <strong class="mono count-up" data-target="10" data-decimals="0" data-suffix=" Ngón">10 Ngón</strong>
+              <span>Đa chạm độc lập</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="neon-orbit-border reveal">
+          <div class="shark-glass hero-visual tilt-card">
+            <div class="hero-img-wrap">
+              <img src="./assets/hero-setup.jpg" alt="Minh họa kết nối điện thoại Android với máy tính qua SEA Shark Mouse" />
+              <!-- Live Glowing Energy Pulses flowing along the USB-C cable right over the Hero Illustration! -->
+              <svg class="hero-cable-fx" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <filter id="glowCable" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <path class="cable-pulse-1" d="M 505 432 C 578 430, 588 532, 512 560 C 482 572, 530 618, 668 564" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" filter="url(#glowCable)" />
+                <path class="cable-pulse-2" d="M 505 432 C 578 430, 588 532, 512 560 C 482 572, 530 618, 668 564" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" filter="url(#glowCable)" />
+              </svg>
+              <div class="floating-tag tl">
+                <span class="pulse-dot"></span>
+                USB Direct • Raw Input 500Hz
+              </div>
+              <div class="floating-tag br">
+                10 Pointer ID • Không kẹt tâm
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NEW: INTERACTIVE 3D HARDWARE RIG + APPLE-STYLE X-RAY EXPLODED VIEW -->
+    <section id="rig-3d">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker scramble-text" data-text="KIẾN TRÚC 3D TƯƠNG TÁC">KIẾN TRÚC 3D TƯƠNG TÁC</span>
+          <h2>Xoay 360° &amp; Tách lớp <span class="galaxy-text">X-Ray 3D</span> động cơ SEA Shark</h2>
+          <p>Kéo chuột trực tiếp để xoay mô hình điện thoại trong không gian 3D, hoặc bấm <strong>Tách lớp X-Ray 3D</strong> để xem 4 tầng công nghệ hoạt động đồng thời.</p>
+        </div>
+
+        <div class="neon-orbit-border reveal">
+          <div class="shark-glass rig3d-shell">
+            <div class="rig3d-controls">
+              <div class="rig3d-pills">
+                <button type="button" class="rig-pill" id="btnRigNormal">📱 Góc nhìn chuẩn</button>
+                <button type="button" class="rig-pill active" id="btnRigExplode">✨ Tách lớp X-Ray 3D</button>
+                <button type="button" class="rig-pill" id="btnRigReset">↻ Đặt lại góc xoay</button>
+              </div>
+              <div class="mono" style="font-size:11.5px; color:#7dd3fc; font-weight:700;">
+                4 LAYERS • RAW INPUT → 10-TOUCH → 120HZ
+              </div>
+            </div>
+
+            <div class="stage3d-viewport" id="stage3d">
+              <div class="stage3d-grid"></div>
+              <div class="phone3d-rig smooth exploded" id="phoneRig">
+                <!-- Layer 1: Phone Chassis + USB Fiber Beam -->
+                <div class="p3d-layer p3d-chassis">
+                  <span class="p3d-layer-tag" style="left:14px; bottom:10px;">01 • USB DIRECT HARDWARE</span>
+                  <div class="p3d-usb-port"></div>
+                  <div class="p3d-usb-beam"></div>
+                </div>
+
+                <!-- Layer 2: Android 120Hz Display -->
+                <div class="p3d-layer p3d-screen">
+                  <span class="p3d-layer-tag" style="right:14px; bottom:10px;">02 • ANDROID 120HZ DISPLAY</span>
+                  <div class="p3d-screen-grid"></div>
+                  <img src="./assets/shark-shield.png" alt="" class="p3d-screen-shield" />
+                </div>
+
+                <!-- Layer 3: Multi-Touch 10 Pointer Matrix -->
+                <div class="p3d-layer p3d-touch-layer">
+                  <span class="p3d-layer-tag" style="right:14px; top:10px; color:#6ee7b7; border-color:rgba(52,211,153,0.5);">03 • 10 POINTER MULTI-TOUCH</span>
+                  <div class="p3d-touch-dot" style="left:19%; top:66%;">ID1</div>
+                  <div class="p3d-touch-dot" style="left:64%; top:48%;">ID0</div>
+                  <div class="p3d-touch-dot" style="left:82%; top:75%;">ID2</div>
+                  <div class="p3d-touch-dot" style="left:87%; top:34%;">ID3</div>
+                </div>
+
+                <!-- Layer 4: Authentic Mobile FPS Game HUD Controls -->
+                <div class="p3d-layer p3d-hud-layer">
+                  <span class="p3d-layer-tag" style="left:14px; top:10px;">04 • HOLOGRAPHIC GAME HUD</span>
+                  <!-- Authentic WASD Analog Joystick -->
+                  <div class="p3d-wasd-ring">
+                    <span class="w">W</span>
+                    <span class="a">A</span>
+                    <span class="s">S</span>
+                    <span class="d">D</span>
+                    <span class="knob"></span>
+                  </div>
+                  <!-- Core FPS Game Control Buttons -->
+                  <div class="p3d-key aim-core" style="left:64%; top:48%;">CTRL<small>TÂM</small></div>
+                  <div class="p3d-key fire" style="left:82%; top:75%;">LMB<small>BẮN</small></div>
+                  <div class="p3d-key scope" style="left:87%; top:34%;">RMB<small>NGẮM</small></div>
+                  <div class="p3d-key" style="left:70%; top:78%;">C<small>NGỒI</small></div>
+                  <div class="p3d-key" style="left:92%; top:60%;">SPC<small>NHẢY</small></div>
+                  <div class="p3d-key" style="left:75%; top:22%;">R<small>ĐẠN</small></div>
+                  <div class="p3d-key" style="left:36%; top:24%; width:30px; height:30px;">1</div>
+                  <div class="p3d-key" style="left:45%; top:24%; width:30px; height:30px;">2</div>
+                </div>
+              </div>
+              <div class="stage3d-caption">🖱️ Giữ chuột &amp; kéo để xoay 3D tự do • Bấm "Tách lớp X-Ray 3D" để bung 4 tầng</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="cach-hoat-dong">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker scramble-text" data-text="CÁCH HOẠT ĐỘNG">CÁCH HOẠT ĐỘNG</span>
+          <h2>Chỉ 3 bước đơn giản — cắm là chiến</h2>
+          <p>Không cần cài phần mềm nặng trên điện thoại, không cần Root máy, tương thích hầu hết các dòng Android (Samsung, Xiaomi, Oppo, Vivo, Pixel…).</p>
+        </div>
+
+        <div class="steps-wrap">
+          <div class="energy-beam" aria-hidden="true"></div>
+          <div class="steps-grid">
+            <article class="shark-glass step-card tilt-card reveal">
+              <div class="step-num">01</div>
+              <h3>Kết nối điện thoại với PC</h3>
+              <p>Bật <strong>Gỡ lỗi USB</strong> trên điện thoại rồi cắm cáp vào máy tính (hoặc chuyển 1 chạm sang Wi-Fi). SEA Shark tự nhận diện thiết bị ngay lập tức.</p>
+            </article>
+
+            <article class="shark-glass step-card tilt-card reveal">
+              <div class="step-num">02</div>
+              <h3>Chọn chế độ chơi phù hợp</h3>
+              <p>Bấm <strong>Bắt đầu</strong> và chọn 1 trong 2 chế độ: <strong>Chiếu màn hình lên PC</strong> (hình lớn 120 FPS) hoặc <strong>Điều khiển không xuất màn</strong> (0ms delay, siêu mát máy).</p>
+            </article>
+
+            <article class="shark-glass step-card tilt-card reveal">
+              <div class="step-num">03</div>
+              <h3>Chỉnh HUD &amp; chiến mượt như PC</h3>
+              <p>Bấm <span class="mono" style="color:#7dd3fc">F2</span> để kéo thả vị trí nút bấm khớp game của bạn, tinh chỉnh độ nhạy X/Y ngay trên <strong>Bong bóng nổi</strong> và tận hưởng cảm giác bắn siêu đầm.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DUAL-MODE SHOWCASE -->
+    <section id="che-do">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker scramble-text" data-text="TƯƠNG TÁC TRỰC QUAN">TƯƠNG TÁC TRỰC QUAN</span>
+          <h2>2 Chế độ độc quyền — chọn theo nhu cầu của bạn</h2>
+          <p>Nhấn chuyển qua lại giữa 2 chế độ bên dưới để xem cách SEA Shark truyền tín hiệu giữa điện thoại và máy tính.</p>
+        </div>
+
+        <div class="mode-switcher reveal">
+          <button type="button" class="mode-tab active-mirror" id="btnMirror">
+            <span>🖥️</span> Chế độ Chiếu Màn Hình (Mặc định)
+          </button>
+          <button type="button" class="mode-tab" id="btnDirect">
+            <span>⚡</span> Chế độ Điều Khiển Không Xuất Màn (0ms)
+          </button>
+        </div>
+
+        <div class="dual-layout reveal">
+          <div class="shark-glass diagram-card tilt-card">
+            <div class="diagram-frame">
+              <img src="./assets/dual-mode.jpg" alt="Sơ đồ 2 chế độ hoạt động của SEA Shark Mouse" />
+              <div class="diagram-dim mode-mirror" id="diagramDim"></div>
+              <div class="diagram-highlight mode-mirror" id="diagramHL"></div>
+            </div>
+            <div class="diagram-captions">
+              <span id="capMirror" class="on-mirror">◀ Chiếu màn hình lên PC (120 FPS)</span>
+              <span id="capDirect">Điều khiển trực tiếp không xuất màn (0ms) ▶</span>
+            </div>
+          </div>
+
+          <div class="shark-glass mode-detail-card tilt-card" id="modeDetailCard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D REAL-TIME USB FIBER DATA PIPELINE (PHONE <-> PC) -->
+    <section id="usb-3d">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker scramble-text" data-text="MÔ PHỎNG 3D LUỒNG DỮ LIỆU USB">MÔ PHỎNG 3D LUỒNG DỮ LIỆU USB</span>
+          <h2>Sân khấu 3D <span class="galaxy-text">Điện Thoại ↔ Dây Cáp ↔ Máy Tính</span></h2>
+          <p>Kéo chuột để xoay toàn bộ mô hình 3D trong không gian — quan sát trực quan cách gói tin hình ảnh <strong>120 FPS</strong> và tín hiệu chuột <strong>Raw Input &lt;1.5ms</strong> truyền qua dây cáp USB-C.</p>
+        </div>
+
+        <div class="neon-orbit-border reveal">
+          <div class="shark-glass usb3d-card">
+            <div class="rig3d-controls">
+              <div class="rig3d-pills">
+                <button type="button" class="rig-pill active" id="btnUsbMirror">⚡ Luồng 2 chiều (Chiếu màn 120 FPS)</button>
+                <button type="button" class="rig-pill" id="btnUsbDirect">🚀 Luồng 1 chiều 0ms (Không xuất màn)</button>
+              </div>
+              <div class="mono" style="font-size:11.5px; color:#6ee7b7; font-weight:700;" id="usb3dStat">
+                VIDEO 120FPS ⇄ RAW TOUCH &lt;1.5MS
+              </div>
+            </div>
+
+            <div class="usb3d-viewport" id="usb3dViewport">
+              <canvas id="usb3dCanvas"></canvas>
+              <div class="usb3d-legend">
+                <span><i style="background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></i>Luồng hình ảnh 120 FPS (ĐT → PC)</span>
+                <span><i style="background:#34d399; box-shadow:0 0 8px #34d399;"></i>Tín hiệu Chuột &amp; Phím &lt;1.5ms (PC → ĐT)</span>
+                <span style="color:#7dd3fc;">🖱️ Kéo để xoay 3D</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES GRID -->
+    <section id="tinh-nang">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker scramble-text" data-text="CÔNG NGHỆ CỐT LÕI">CÔNG NGHỆ CỐT LÕI</span>
+          <h2>Thiết kế riêng cho game thủ FPS trên Android</h2>
+          <p>Mọi chi tiết từ động cơ chuột cho tới giao diện kính vũ trụ đều được tối ưu cho độ mượt thực chiến.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="shark-glass feat-card tilt-card reveal">
+            <div class="feat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg>
+            </div>
+            <h3>Kéo tâm đầm &amp; Raw Input 500Hz</h3>
+            <p>Đọc thẳng dữ liệu cảm biến chuột Windows, hỗ trợ tăng tốc vẩy và tách riêng độ nhạy khi bắn giúp kéo tâm chuẩn xác, không giật khựng.</p>
+          </article>
+
+          <article class="shark-glass feat-card tilt-card reveal">
+            <div class="feat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            </div>
+            <h3>Đa chạm 10 Pointer độc lập</h3>
+            <p>Vừa di chuyển WASD, vừa xoay tâm, vừa bắn và bấm kỹ năng cùng lúc không bao giờ bị xung đột hay mất chạm giữa giao tranh.</p>
+          </article>
+
+          <article class="shark-glass feat-card tilt-card reveal">
+            <div class="feat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg>
+            </div>
+            <h3>Bong Bóng chỉnh nhanh trong game</h3>
+            <p>Điều chỉnh độ nhạy X/Y, độ nhạy khi bắn, tắt màn hình điện thoại, fix kẹt tâm <span class="mono" style="color:#7dd3fc">F4</span> hay bật/tắt HUD chỉ bằng 1 chạm mà không cần thoát trận.</p>
+          </article>
+
+          <article class="shark-glass feat-card tilt-card reveal">
+            <div class="feat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </div>
+            <h3>Trình chỉnh HUD kéo thả trực quan</h3>
+            <p>Hỗ trợ đầy đủ nút đơn, nút lặp, nút vuốt, nút xoay tự do cho bánh xe vật phẩm, làm mượt joystick và nhớ kích thước cửa sổ tự động.</p>
+          </article>
+
+          <article class="shark-glass feat-card tilt-card reveal">
+            <div class="feat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <h3>Tối ưu điện thoại tự hoàn nguyên</h3>
+            <p>Tùy chọn tắt hiệu ứng Android, giảm độ sáng hoặc tắt hẳn màn hình điện thoại giúp máy mát rượi — thoát chiếu tự trả về 100% cài đặt gốc.</p>
+          </article>
+
+          <article class="shark-glass feat-card tilt-card reveal">
+            <div class="feat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Bản quyền chuẩn &amp; Update 1 chạm</h3>
+            <p>Kích hoạt nhanh theo mã Key cá nhân, tự động kiểm tra và cập nhật phiên bản mới trực tiếp trong app mà không cần tải thủ công.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker scramble-text" data-text="CÂU HỎI THƯỜNG GẶP">CÂU HỎI THƯỜNG GẶP</span>
+          <h2>Giải đáp nhanh cho người mới</h2>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item open">
+            <button type="button" class="faq-q">
+              <span>Điện thoại có cần Root hay can thiệp vào file game không?</span>
+              <span class="chev">⌄</span>
+            </button>
+            <div class="faq-a">
+              <strong>Hoàn toàn KHÔNG.</strong> SEA Shark Mouse chỉ dùng chuẩn kết nối Gỡ lỗi USB (ADB) có sẵn của hệ điều hành Android để mô phỏng thao tác chạm màn hình — không can thiệp, không sửa đổi bất kỳ dữ liệu nào của game.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Laptop cấu hình yếu hoặc không có card rời có chạy mượt không?</span>
+              <span class="chev">⌄</span>
+            </button>
+            <div class="faq-a">
+              <strong>Chạy cực mượt!</strong> Toàn bộ game vẫn do điện thoại xử lý, PC chỉ giải mã hình ảnh nhẹ (hoặc ở <strong>Chế độ Không Xuất Màn 0ms</strong>, PC gần như không tốn CPU/GPU nào cả — laptop văn phòng cũng dùng thoải mái).
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Hỗ trợ những dòng điện thoại Android nào?</span>
+              <span class="chev">⌄</span>
+            </button>
+            <div class="faq-a">
+              Hỗ trợ hầu hết các dòng điện thoại Android 10 trở lên (Samsung, Xiaomi/Redmi/POCO, Oppo, Realme, Vivo, Asus ROG, Pixel…). Lưu ý với máy Xiaomi/HyperOS, bạn chỉ cần bật thêm mục <em>Gỡ lỗi USB (Cài đặt bảo mật)</em> trong Tùy chọn nhà phát triển.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Chế độ Chiếu màn và Chế độ Không xuất màn khác nhau thế nào?</span>
+              <span class="chev">⌄</span>
+            </button>
+            <div class="faq-a">
+              <strong>Chiếu màn hình</strong> phù hợp khi bạn muốn chơi trên màn hình lớn của laptop/PC và có thể tắt màn hình điện thoại cho đỡ nóng. <strong>Không xuất màn (0ms)</strong> phù hợp khi bạn muốn nhìn trực tiếp màn hình điện thoại để có độ trễ hình ảnh bằng 0 tuyệt đối, điện thoại cực mát và pin trâu hơn.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section id="tai-ve">
+      <div class="container">
+        <div class="neon-orbit-border reveal">
+          <div class="shark-glass cta-box tilt-card">
+            <img src="./assets/shark-shield.png" alt="SEA Shark Shield" class="cta-shield" />
+            <h2>Sẵn sàng nâng tầm trải nghiệm với <span class="galaxy-text">SEA Shark Mouse</span>?</h2>
+            <p>Cài đặt gọn nhẹ trong 10 giây, nhận Key bản quyền chính hãng từ Admin và bắt đầu chiến game mượt như PC ngay hôm nay.</p>
+            <div class="hero-actions" style="justify-content: center; margin-bottom: 0;">
+              <a id="downloadLink" href="#" class="btn btn-primary magnetic-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Tải SEA Shark Mouse V1.0.0 (.exe)
+              </a>
+              <a id="contactLink" href="#" class="btn btn-ghost magnetic-btn">
+                Liên hệ Admin nhận Key
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        © 2026 <strong>SEA Shark Mouse</strong> — Pro Android Aim Engine. Thiết kế cho trải nghiệm điều khiển mượt mà &amp; ổn định.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CẤU HÌNH LINK CỦA BẠN (Sửa 2 đường dẫn bên dưới trước khi đưa lên web)
+       ===================================================================== */
+    const SITE_CONFIG = {
+      downloadUrl: "https://github.com/", // Dán link tải file SEA Shark mouse_1.0.0_x64-setup.exe
+      contactUrl: "https://zalo.me/",     // Dán link Zalo / Facebook / Telegram của Admin
+    };
+    document.getElementById("downloadLink").href = SITE_CONFIG.downloadUrl;
+    document.getElementById("contactLink").href = SITE_CONFIG.contactUrl;
+
+    /* ───── 0. Binaural 3D Spatial Cosmic Space Sound Engine (Web Audio API — Best with Headphones!) ───── */
+    let sfxEnabled = false;
+    let audioCtx = null;
+    let masterGain = null;
+    let spacePanner = null;
+    let delayNode = null;
+    let droneStarted = false;
+    let chimeTimer = null;
+    const sfxBtn = document.getElementById("sfxBtn");
+    const sfxIcon = document.getElementById("sfxIcon");
+
+    function initCosmicAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+
+      // Stereo panner that gently follows mouse/3D movement across Left <-> Right headphones
+      spacePanner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+      const busIn = spacePanner || masterGain;
+      if (spacePanner) spacePanner.connect(masterGain);
+
+      // Spacious cosmic echo feedback bus
+      delayNode = audioCtx.createDelay(1.2);
+      delayNode.delayTime.value = 0.42;
+      const fbGain = audioCtx.createGain();
+      fbGain.gain.value = 0.36;
+      const wetFilter = audioCtx.createBiquadFilter();
+      wetFilter.type = "lowpass";
+      wetFilter.frequency.value = 1800;
+      delayNode.connect(wetFilter);
+      wetFilter.connect(fbGain);
+      fbGain.connect(delayNode);
+      wetFilter.connect(masterGain);
+
+      // Deep Interstellar-style Warm Cosmic Drone (55Hz A1 + 82.4Hz E2 + 110.2Hz detuned A2)
+      const droneFilter = audioCtx.createBiquadFilter();
+      droneFilter.type = "lowpass";
+      droneFilter.frequency.value = 310;
+      droneFilter.Q.value = 1.6;
+      droneFilter.connect(busIn);
+
+      // Slow cosmic breathing LFO modulating the drone filter
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.value = 0.11;
+      lfoGain.gain.value = 140;
+      lfo.connect(lfoGain);
+      lfoGain.connect(droneFilter.frequency);
+      lfo.start();
+
+      [
+        { f: 55.0,  type: "sine",     g: 0.22 },
+        { f: 82.41, type: "triangle", g: 0.08 },
+        { f: 110.3, type: "sine",     g: 0.10 },
+        { f: 164.8, type: "sine",     g: 0.045 },
+      ].forEach((layer) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = layer.type;
+        osc.frequency.value = layer.f;
+        g.gain.value = layer.g;
+        osc.connect(g);
+        g.connect(droneFilter);
+        osc.start();
+      });
+
+      droneStarted = true;
+    }
+
+    function playCosmicChime(freq, panVal = 0, vol = 0.055, dur = 2.1) {
+      if (!sfxEnabled || !audioCtx || !masterGain) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        const pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+        osc.type = "sine";
+        osc2.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 1.5, now); // Ethereal fifth shimmer
+
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(vol, now + 0.18);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.value = 0.22;
+        osc.connect(env);
+        osc2.connect(g2);
+        g2.connect(env);
+
+        if (pan) {
+          pan.pan.setValueAtTime(Math.max(-0.9, Math.min(0.9, panVal)), now);
+          env.connect(pan);
+          pan.connect(masterGain);
+          if (delayNode) pan.connect(delayNode);
+        } else {
+          env.connect(masterGain);
+          if (delayNode) env.connect(delayNode);
+        }
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + dur + 0.05);
+        osc2.stop(now + dur + 0.05);
+      } catch {}
+    }
+
+    function scheduleStarChimes() {
+      if (chimeTimer) clearTimeout(chimeTimer);
+      if (!sfxEnabled) return;
+      const notes = [440, 554.37, 659.25, 739.99, 880, 1108.73]; // Lush A-major/pentatonic cosmic scale
+      const f = notes[Math.floor(Math.random() * notes.length)];
+      const pan = (Math.random() - 0.5) * 1.65; // Wide stereo left/right headphone placement
+      playCosmicChime(f, pan, 0.042, 2.4);
+      chimeTimer = setTimeout(scheduleStarChimes, 3400 + Math.random() * 3800);
+    }
+
+    function playTone(freq, endFreq, dur = 0.22, type = "sine", vol = 0.07) {
+      if (!sfxEnabled || !audioCtx || !masterGain) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(50, endFreq), now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        if (pan) {
+          pan.pan.setValueAtTime(Math.max(-0.8, Math.min(0.8, mouseNormX * 1.2)), now);
+          gain.connect(pan);
+          pan.connect(masterGain);
+          if (delayNode) pan.connect(delayNode);
+        } else {
+          gain.connect(masterGain);
+          if (delayNode) gain.connect(delayNode);
+        }
+        osc.start(now);
+        osc.stop(now + dur + 0.04);
+      } catch {}
+    }
+
+    sfxBtn.addEventListener("click", () => {
+      sfxEnabled = !sfxEnabled;
+      sfxBtn.classList.toggle("on", sfxEnabled);
+      sfxIcon.textContent = sfxEnabled ? "🌌" : "🔇";
+      if (sfxEnabled) {
+        initCosmicAudio();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        if (masterGain && audioCtx) {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+          masterGain.gain.exponentialRampToValueAtTime(0.45, now + 1.1);
+        }
+        playCosmicChime(554.37, -0.4, 0.06, 1.8);
+        setTimeout(() => playCosmicChime(659.25, 0.4, 0.055, 2.0), 180);
+        scheduleStarChimes();
+      } else {
+        if (chimeTimer) clearTimeout(chimeTimer);
+        if (masterGain && audioCtx) {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+        }
+      }
+    });
+
+    /* ───── 1. Cinematic Preloader ───── */
+    (() => {
+      const pre = document.getElementById("preloader");
+      const fill = document.getElementById("preFill");
+      const pctEl = document.getElementById("prePct");
+      const page = document.getElementById("pageContent");
+      let p = 0;
+      const tick = () => {
+        p = Math.min(100, p + 10 + Math.random() * 14);
+        fill.style.width = `${p}%`;
+        pctEl.textContent = `${Math.round(p)}%`;
+        if (p < 100) setTimeout(tick, 68);
+        else {
+          setTimeout(() => {
+            pre.classList.add("hide");
+            page.classList.add("ready");
+            setTimeout(() => pre.remove(), 700);
+          }, 150);
+        }
+      };
+      tick();
+    })();
+
+    /* ───── 2. Scroll Progress + Warp Speed Boost + Cursor Aura + Parallax ───── */
+    const scrollBar = document.getElementById("scrollProgress");
+    const aura = document.getElementById("cursorAura");
+    const backdropImg = document.querySelector("#cosmicBackdrop img");
+    let mouseNormX = 0, mouseNormY = 0;
+    let lastScrollY = window.scrollY;
+    let warpBoost = 0;
+
+    window.addEventListener("scroll", () => {
+      const curY = window.scrollY;
+      warpBoost = Math.min(18, warpBoost + Math.abs(curY - lastScrollY) * 0.08);
+      lastScrollY = curY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? (curY / max) * 100 : 0;
+      scrollBar.style.width = `${Math.min(100, Math.max(0, ratio))}%`;
+    }, { passive: true });
+
+    window.addEventListener("mousemove", (e) => {
+      aura.style.left = `${e.clientX}px`;
+      aura.style.top = `${e.clientY}px`;
+      aura.style.opacity = "1";
+      mouseNormX = (e.clientX / window.innerWidth) - 0.5;
+      mouseNormY = (e.clientY / window.innerHeight) - 0.5;
+      if (backdropImg) {
+        backdropImg.style.setProperty("--px", `${(-mouseNormX * 22).toFixed(1)}px`);
+        backdropImg.style.setProperty("--py", `${(-mouseNormY * 16).toFixed(1)}px`);
+      }
+      if (sfxEnabled && spacePanner && audioCtx) {
+        spacePanner.pan.setTargetAtTime(Math.max(-0.7, Math.min(0.7, mouseNormX * 1.15)), audioCtx.currentTime, 0.12);
+      }
+    }, { passive: true });
+
+    /* ───── 3. Interactive 3D Hardware Rig (Drag to Orbit 360° + X-Ray Exploded View) ───── */
+    (() => {
+      const stage = document.getElementById("stage3d");
+      const rig = document.getElementById("phoneRig");
+      const btnNormal = document.getElementById("btnRigNormal");
+      const btnExplode = document.getElementById("btnRigExplode");
+      const btnReset = document.getElementById("btnRigReset");
+
+      let rotX = 32, rotY = -30;
+      let dragging = false, startX = 0, startY = 0, baseRX = 32, baseRY = -30;
+
+      const applyRot = () => {
+        rig.style.setProperty("--rig-rx", `${rotX.toFixed(1)}deg`);
+        rig.style.setProperty("--rig-ry", `${rotY.toFixed(1)}deg`);
+      };
+      applyRot();
+
+      stage.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseRX = rotX;
+        baseRY = rotY;
+        rig.classList.remove("smooth");
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        rotY = baseRY + (e.clientX - startX) * 0.42;
+        rotX = Math.max(-55, Math.min(62, baseRX - (e.clientY - startY) * 0.35));
+        applyRot();
+      });
+      const endDrag = () => { dragging = false; };
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      btnExplode.addEventListener("click", () => {
+        rig.classList.add("smooth", "exploded");
+        btnExplode.classList.add("active");
+        btnNormal.classList.remove("active");
+        rotX = 32; rotY = -30;
+        applyRot();
+        playTone(320, 820, 0.18, "sine", 0.08);
+      });
+      btnNormal.addEventListener("click", () => {
+        rig.classList.add("smooth");
+        rig.classList.remove("exploded");
+        btnNormal.classList.add("active");
+        btnExplode.classList.remove("active");
+        rotX = 18; rotY = -22;
+        applyRot();
+        playTone(620, 320, 0.14, "sine", 0.07);
+      });
+      btnReset.addEventListener("click", () => {
+        rig.classList.add("smooth");
+        rotX = rig.classList.contains("exploded") ? 32 : 18;
+        rotY = rig.classList.contains("exploded") ? -30 : -22;
+        applyRot();
+        playTone(460, 640, 0.09, "triangle", 0.06);
+      });
+    })();
+
+    /* ───── 4. Magnetic Buttons + 3D Glass Card Tilt ───── */
+    document.querySelectorAll(".magnetic-btn").forEach((btn) => {
+      btn.addEventListener("mousemove", (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.24;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.30;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 2).toFixed(1)}px, 0)`;
+      });
+      btn.addEventListener("mouseleave", () => { btn.style.transform = ""; });
+    });
+
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      card.addEventListener("mouseenter", () => card.classList.add("tilting"));
+      card.addEventListener("mousemove", (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const maxTilt = r.width > 520 ? 4.5 : 8;
+        card.style.setProperty("--rx", `${(-(py - 0.5) * maxTilt * 2).toFixed(2)}deg`);
+        card.style.setProperty("--ry", `${((px - 0.5) * maxTilt * 2).toFixed(2)}deg`);
+        card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      });
+      card.addEventListener("mouseleave", () => {
+        card.classList.remove("tilting");
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    });
+
+    /* ───── 5. Kinetic Cyber-Decode Scramble + Counters ───── */
+    const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789⚡";
+    const scrambleIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const finalText = el.dataset.text || el.textContent;
+        let frame = 0;
+        const id = setInterval(() => {
+          frame += 0.65;
+          el.textContent = finalText
+            .split("")
+            .map((ch, i) => (ch === " " || i < frame ? ch : CHARS[Math.floor(Math.random() * CHARS.length)]))
+            .join("");
+          if (frame >= finalText.length) {
+            el.textContent = finalText;
+            clearInterval(id);
+          }
+        }, 28);
+        scrambleIO.unobserve(el);
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll(".scramble-text").forEach((el) => scrambleIO.observe(el));
+
+    const counterIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseFloat(el.dataset.target || "0");
+        const decimals = parseInt(el.dataset.decimals || "0", 10);
+        const prefix = el.dataset.prefix || "";
+        const suffix = el.dataset.suffix || "";
+        const start = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / 1100);
+          el.textContent = `${prefix}${(target * (1 - Math.pow(1 - t, 3))).toFixed(decimals)}${suffix}`;
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        counterIO.unobserve(el);
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll(".count-up").forEach((el) => counterIO.observe(el));
+
+    /* ───── 6. Interactive Dual-Mode Switcher ───── */
+    const MODE_DATA = {
+      mirror: {
+        badge: "MẶC ĐỊNH • HÌNH LỚN SẮC NÉT",
+        badgeStyle: "background:rgba(14,165,233,0.18);border:1px solid rgba(56,189,248,0.5);color:#7dd3fc;",
+        title: "Chế độ Chiếu Màn Hình lên PC",
+        lead: "Chiếu toàn bộ hình ảnh và âm thanh từ điện thoại lên màn hình lớn của laptop/PC ở tốc độ lên tới 120 FPS.",
+        points: [
+          "Chơi trên màn hình lớn cực đã mắt, dễ quan sát địch ở tầm xa.",
+          "Hỗ trợ tắt hẳn màn hình điện thoại khi đang chiếu giúp máy mát và tiết kiệm pin.",
+          "Truyền âm thanh game thẳng ra loa/tai nghe máy tính qua cáp USB.",
+          "Tự nhớ vị trí & kích thước cửa sổ ngang/dọc theo từng thiết bị."
+        ],
+        m1Label: "Tốc độ khung hình", m1Val: "Lên tới 120 FPS",
+        m2Label: "Phù hợp nhất cho", m2Val: "Chơi màn lớn / Stream"
+      },
+      direct: {
+        badge: "SIÊU TỐC • 0MS VIDEO DELAY",
+        badgeStyle: "background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;",
+        title: "Chế độ Điều Khiển Không Xuất Màn",
+        lead: "Tắt hoàn toàn luồng nén video — bạn nhìn trực tiếp trên điện thoại và điều khiển bằng chuột, bàn phím PC với độ trễ bằng 0.",
+        points: [
+          "Độ trễ hình ảnh 0ms tuyệt đối vì không phải nén/giải mã video.",
+          "Điện thoại siêu mát, không tụt FPS kể cả khi chơi liên tục nhiều giờ.",
+          "Chạy cực nhẹ trên mọi laptop/PC yếu (gần như 0% tải CPU/GPU).",
+          "Vẫn có cửa sổ điều khiển Cosmic, Bong bóng nổi & chỉnh HUD (F2) đầy đủ."
+        ],
+        m1Label: "Độ trễ truyền hình", m1Val: "0ms (Trực tiếp)",
+        m2Label: "Phù hợp nhất cho", m2Val: "Leo rank / Máy yếu"
+      }
+    };
+
+    const btnMirror = document.getElementById("btnMirror");
+    const btnDirect = document.getElementById("btnDirect");
+    const diagramHL = document.getElementById("diagramHL");
+    const diagramDim = document.getElementById("diagramDim");
+    const capMirror = document.getElementById("capMirror");
+    const capDirect = document.getElementById("capDirect");
+    const detailCard = document.getElementById("modeDetailCard");
+
+    function setMode(mode, withSound = false) {
+      const d = MODE_DATA[mode];
+      const isDirect = mode === "direct";
+      btnMirror.className = "mode-tab" + (!isDirect ? " active-mirror" : "");
+      btnDirect.className = "mode-tab" + (isDirect ? " active-direct" : "");
+      diagramHL.className = "diagram-highlight " + (isDirect ? "mode-direct" : "mode-mirror");
+      diagramDim.className = "diagram-dim " + (isDirect ? "mode-direct" : "mode-mirror");
+      capMirror.className = !isDirect ? "on-mirror" : "";
+      capDirect.className = isDirect ? "on-direct" : "";
+      if (withSound) playTone(isDirect ? 520 : 420, isDirect ? 860 : 620, 0.1, "triangle", 0.06);
+
+      detailCard.innerHTML = `
+        <div>
+          <span class="mode-badge" style="${d.badgeStyle}">${d.badge}</span>
+          <h3>${d.title}</h3>
+          <p class="lead">${d.lead}</p>
+          <ul class="mode-list">${d.points.map((pt) => `<li><span class="check">✓</span><span>${pt}</span></li>`).join("")}</ul>
+        </div>
+        <div class="mode-meter-row">
+          <div class="meter-box"><small>${d.m1Label}</small><strong style="color:${isDirect ? "#34d399" : "#38bdf8"}">${d.m1Val}</strong></div>
+          <div class="meter-box"><small>${d.m2Label}</small><strong style="color:#e0f2fe">${d.m2Val}</strong></div>
+        </div>
+      `;
+    }
+    btnMirror.addEventListener("click", () => setMode("mirror", true));
+    btnDirect.addEventListener("click", () => setMode("direct", true));
+    setMode("mirror", false);
+
+    /* ───── 7. True 3D Interactive USB Fiber Data Pipeline (Phone <-> Cable <-> PC Rig) ───── */
+    (() => {
+      const vp = document.getElementById("usb3dViewport");
+      const canvas = document.getElementById("usb3dCanvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const btnMirror = document.getElementById("btnUsbMirror");
+      const btnDirect = document.getElementById("btnUsbDirect");
+      const statEl = document.getElementById("usb3dStat");
+
+      let W = 0, H = 0;
+      let directMode = false;
+      let yaw = -0.26, pitch = 0.28;
+      let dragging = false, sx = 0, sy = 0, by = 0, bp = 0;
+
+      const resize = () => {
+        const r = vp.getBoundingClientRect();
+        W = Math.max(320, Math.floor(r.width));
+        H = Math.max(260, Math.floor(r.height));
+        canvas.width = W;
+        canvas.height = H;
+      };
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+
+      btnMirror.addEventListener("click", () => {
+        directMode = false;
+        btnMirror.classList.add("active");
+        btnDirect.classList.remove("active");
+        statEl.textContent = "VIDEO 120FPS ⇄ RAW TOUCH <1.5MS";
+        playTone(460, 740, 0.11, "triangle", 0.06);
+      });
+      btnDirect.addEventListener("click", () => {
+        directMode = true;
+        btnDirect.classList.add("active");
+        btnMirror.classList.remove("active");
+        statEl.textContent = "0MS VIDEO DELAY • DIRECT TOUCH LASER ONLY";
+        playTone(580, 980, 0.12, "triangle", 0.07);
+      });
+
+      vp.addEventListener("pointerdown", (e) => {
+        dragging = true; sx = e.clientX; sy = e.clientY; by = yaw; bp = pitch;
+        vp.setPointerCapture(e.pointerId);
+      });
+      vp.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        yaw = by + (e.clientX - sx) * 0.008;
+        pitch = Math.max(-0.55, Math.min(0.85, bp + (e.clientY - sy) * 0.007));
+      });
+      vp.addEventListener("pointerup", () => { dragging = false; });
+      vp.addEventListener("pointercancel", () => { dragging = false; });
+
+      // 3D Projection helper (true rotation matrix + perspective)
+      const proj = (x, y, z) => {
+        const cy = Math.cos(yaw), sy_ = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = x * cy - z * sy_;
+        const z1 = x * sy_ + z * cy;
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        const fov = W < 540 ? W * 0.92 : Math.min(W, H) * 1.45;
+        const dist = W < 540 ? 690 : 620;
+        const scale = fov / Math.max(120, dist + z2);
+        return { x: W * 0.5 + x1 * scale, y: H * 0.52 + y2 * scale, s: scale, z: z2 };
+      };
+
+      const drawPoly3D = (pts3d, fill, stroke, lw = 1.5) => {
+        const pts = pts3d.map((p) => proj(p[0], p[1], p[2]));
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        return pts;
+      };
+
+      const drawBox3D = (cx, cy, cz, w, h, d, fillTop, fillSide, stroke) => {
+        const hw = w / 2, hh = h / 2, hd = d / 2;
+        // Bottom
+        drawPoly3D([[cx-hw,cy+hh,cz-hd],[cx+hw,cy+hh,cz-hd],[cx+hw,cy+hh,cz+hd],[cx-hw,cy+hh,cz+hd]], fillSide, stroke, 1);
+        // Front / Back / Sides
+        drawPoly3D([[cx-hw,cy-hh,cz+hd],[cx+hw,cy-hh,cz+hd],[cx+hw,cy+hh,cz+hd],[cx-hw,cy+hh,cz+hd]], fillSide, stroke, 1.2);
+        drawPoly3D([[cx-hw,cy-hh,cz-hd],[cx+hw,cy-hh,cz-hd],[cx+hw,cy+hh,cz-hd],[cx-hw,cy+hh,cz-hd]], fillSide, stroke, 1);
+        drawPoly3D([[cx-hw,cy-hh,cz-hd],[cx-hw,cy-hh,cz+hd],[cx-hw,cy+hh,cz+hd],[cx-hw,cy+hh,cz-hd]], fillSide, stroke, 1);
+        drawPoly3D([[cx+hw,cy-hh,cz-hd],[cx+hw,cy-hh,cz+hd],[cx+hw,cy+hh,cz+hd],[cx+hw,cy+hh,cz-hd]], fillSide, stroke, 1);
+        // Top
+        drawPoly3D([[cx-hw,cy-hh,cz-hd],[cx+hw,cy-hh,cz-hd],[cx+hw,cy-hh,cz+hd],[cx-hw,cy-hh,cz+hd]], fillTop, stroke, 1.5);
+      };
+
+      // Bezier 3D USB cable curve from Phone (-165, 22, 0) to Laptop (115, 28, 0)
+      const cablePt = (t) => {
+        const p0 = [-145, 16, 12], p1 = [-45, 65, 90], p2 = [35, 68, -60], p3 = [108, 22, 10];
+        const u = 1 - t;
+        const x = u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0];
+        const y = u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1];
+        const z = u*u*u*p0[2] + 3*u*u*t*p1[2] + 3*u*t*t*p2[2] + t*t*t*p3[2];
+        return [x, y, z];
+      };
+
+      const packets = Array.from({ length: 18 }, (_, i) => ({
+        t: i / 18,
+        dir: i % 2 === 0 ? 1 : -1, // 1 = Phone->PC Video, -1 = PC->Phone Raw Touch
+        speed: i % 2 === 0 ? 0.0065 : 0.0115,
+      }));
+
+      const render3D = (now) => {
+        if (!dragging) {
+          yaw += Math.sin(now * 0.00055) * 0.0007;
+        }
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. 3D Floating Holographic Floor Grid
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
+        ctx.lineWidth = 1;
+        for (let gx = -280; gx <= 280; gx += 56) {
+          const a = proj(gx, 66, -180), b = proj(gx, 66, 180);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        for (let gz = -180; gz <= 180; gz += 45) {
+          const a = proj(-280, 66, gz), b = proj(280, 66, gz);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+
+        // 2. Left 3D Smartphone (Landscape, slightly tilted upright)
+        drawBox3D(-205, 18, 0, 122, 12, 62, "rgba(14, 165, 233, 0.28)", "rgba(7, 18, 38, 0.92)", "rgba(56, 189, 248, 0.85)");
+        // Glowing Android Screen Surface
+        drawPoly3D(
+          [[-258, 11, -24], [-152, 11, -24], [-152, 11, 24], [-258, 11, 24]],
+          directMode ? "rgba(16, 185, 129, 0.28)" : "rgba(56, 189, 248, 0.24)",
+          directMode ? "#34d399" : "#38bdf8",
+          1.8
+        );
+        // Floating 3D Phone Label
+        const pLbl = proj(-205, -24, 0);
+        ctx.font = "800 11px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#bae6fd";
+        ctx.fillText("ANDROID 120HZ", pLbl.x, pLbl.y);
+
+        // 3. 3D Curved USB-C Fiber Cable
+        ctx.beginPath();
+        for (let i = 0; i <= 36; i++) {
+          const pt = cablePt(i / 36);
+          const sp = proj(pt[0], pt[1], pt[2]);
+          if (i === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.strokeStyle = directMode ? "rgba(52, 211, 153, 0.55)" : "rgba(56, 189, 248, 0.52)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // 4. Live 3D Data Packets flying along the USB Cable!
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < packets.length; i++) {
+          const pk = packets[i];
+          pk.t += pk.speed * pk.dir;
+          if (pk.t > 1) pk.t = 0;
+          if (pk.t < 0) pk.t = 1;
+          if (directMode && pk.dir === 1) continue; // 0ms Mode: ZERO video packets!
+
+          const p = cablePt(pk.t);
+          const sp = proj(p[0], p[1], p[2]);
+          const color = pk.dir === 1 ? "#38bdf8" : "#34d399";
+          const rad = (pk.dir === 1 ? 6.5 : 5.5) * sp.s;
+
+          const g = ctx.createRadialGradient(sp.x, sp.y, 0.5, sp.x, sp.y, rad * 2.4);
+          g.addColorStop(0, "#ffffff");
+          g.addColorStop(0.35, color);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, rad * 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalCompositeOperation = "source-over";
+
+        // 5. Right 3D Laptop Base + Tilted 3D Screen + 3D Gaming Mouse
+        drawBox3D(185, 26, 5, 165, 10, 110, "rgba(15, 28, 54, 0.92)", "rgba(6, 13, 28, 0.95)", "rgba(125, 211, 252, 0.55)");
+        // Tilted Laptop Display Lid
+        drawPoly3D(
+          [[105, -72, -62], [265, -72, -62], [265, 20, -48], [105, 20, -48]],
+          directMode ? "rgba(5, 12, 26, 0.92)" : "rgba(14, 165, 233, 0.26)",
+          directMode ? "rgba(52, 211, 153, 0.72)" : "#38bdf8",
+          2
+        );
+        // Glowing HUD crosshair inside laptop screen
+        const lCtr = proj(185, -26, -55);
+        ctx.strokeStyle = directMode ? "#34d399" : "#38bdf8";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(lCtr.x, lCtr.y, 16 * lCtr.s, 0, Math.PI * 2); ctx.stroke();
+        ctx.font = "800 10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = directMode ? "#6ee7b7" : "#e0f2fe";
+        ctx.fillText(directMode ? "0MS DECK" : "120 FPS MIRROR", lCtr.x, lCtr.y - 24 * lCtr.s);
+
+        // 3D Wireless Gaming Mouse beside Laptop
+        drawBox3D(292, 26, 26, 36, 14, 52, "rgba(16, 185, 129, 0.35)", "rgba(6, 20, 32, 0.95)", "#34d399");
+        const mLbl = proj(292, -4, 26);
+        ctx.fillStyle = "#6ee7b7";
+        ctx.fillText("RAW 500HZ", mLbl.x, mLbl.y);
+
+        requestAnimationFrame(render3D);
+      };
+      requestAnimationFrame(render3D);
+    })();
+
+    /* ───── 8. FAQ & Scroll Reveal ───── */
+    document.querySelectorAll(".faq-q").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.parentElement;
+        const wasOpen = item.classList.contains("open");
+        document.querySelectorAll(".faq-item").forEach((el) => el.classList.remove("open"));
+        if (!wasOpen) item.classList.add("open");
+        playTone(460, 580, 0.07, "sine", 0.04);
+      });
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add("visible"); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    /* ───── 9. Calm 3D Perspective Starfield (Constant Gentle Drift — No Scroll Acceleration) ───── */
+    (() => {
+      const canvas = document.getElementById("space3dCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      if (!ctx) return;
+
+      let W = 0, H = 0;
+      const resize = () => {
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W; canvas.height = H;
+      };
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+
+      const DEPTH = 1200;
+      const COUNT = 260;
+      const palette = ["#e0f2fe", "#7dd3fc", "#38bdf8", "#60a5fa", "#6ee7b7"];
+      const stars = Array.from({ length: COUNT }, (_, i) => ({
+        x: (Math.random() - 0.5) * 1800,
+        y: (Math.random() - 0.5) * 1200,
+        z: Math.random() * DEPTH + 1,
+        color: palette[i % palette.length],
+        size: 0.75 + Math.random() * 1.65,
+      }));
+
+      let last = performance.now();
+      const loop = (now) => {
+        const dt = Math.min(34, Math.max(1, now - last));
+        last = now;
+        const speed = 0.24 * dt; // Constant calm 3D space drift (never accelerates on scroll!)
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+
+        const cx = W * 0.5 - mouseNormX * 95;
+        const cy = H * 0.48 - mouseNormY * 70;
+        const fov = 420;
+
+        for (let i = 0; i < COUNT; i++) {
+          const s = stars[i];
+          s.z -= speed;
+          if (s.z <= 10) {
+            s.x = (Math.random() - 0.5) * 1800;
+            s.y = (Math.random() - 0.5) * 1200;
+            s.z = DEPTH;
+          }
+          const k = fov / s.z;
+          const sx = cx + s.x * k;
+          const sy = cy + s.y * k;
+          if (sx < -30 || sx > W + 30 || sy < -30 || sy > H + 30) continue;
+
+          const alpha = Math.min(0.88, (1 - s.z / DEPTH) * 1.05);
+          const rad = Math.max(0.55, Math.min(2.8, s.size * k * 1.05));
+          ctx.fillStyle = s.color;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
