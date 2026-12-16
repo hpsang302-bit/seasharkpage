@@ -179,21 +179,27 @@
     .shark-glass > * { position: relative; z-index: 2; }
 
     .neon-orbit-border {
-      position: relative; border-radius: 30px; padding: 2px;
+      position: relative; border-radius: 30px; padding: 1.5px;
       background: conic-gradient(
         from var(--border-angle),
-        rgba(56, 189, 248, 0.12) 0deg,
-        rgba(56, 189, 248, 0.98) 60deg,
-        rgba(52, 211, 153, 0.88) 115deg,
-        rgba(37, 99, 235, 0.22) 170deg,
-        rgba(56, 189, 248, 0.10) 270deg,
-        rgba(56, 189, 248, 0.12) 360deg
+        rgba(56, 189, 248, 0.10) 0deg,
+        rgba(56, 189, 248, 0.72) 55deg,
+        rgba(125, 211, 252, 0.45) 110deg,
+        rgba(37, 99, 235, 0.14) 170deg,
+        rgba(56, 189, 248, 0.08) 270deg,
+        rgba(56, 189, 248, 0.10) 360deg
       );
-      animation: orbitBorder 4.8s linear infinite;
-      box-shadow: 0 26px 70px -15px rgba(14, 165, 233, 0.32);
+      animation: orbitBorder 6.5s linear infinite;
+      box-shadow: 0 24px 64px -18px rgba(14, 165, 233, 0.22);
     }
     @keyframes orbitBorder { to { --border-angle: 360deg; } }
-    .neon-orbit-border > .shark-glass { border-radius: 28px; border: none; height: 100%; }
+    /* Opaque deep cosmic interior so ONLY the crisp 1.5px outer rim glows — zero glare bleed! */
+    .neon-orbit-border > .shark-glass {
+      border-radius: 28.5px;
+      border: none;
+      height: 100%;
+      background: linear-gradient(160deg, #071226 0%, #040a17 100%);
+    }
 
     /* ───── Typography ───── */
     .galaxy-text {
@@ -338,8 +344,8 @@
     @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
     /* ───── Section Header ───── */
-    section { padding: 58px 0; }
-    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 38px; }
+    section { padding: 86px 0; border-top: 1px solid rgba(148, 209, 255, 0.07); }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 42px; }
     .sec-kicker { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 2.4px; text-transform: uppercase; color: var(--sky); margin-bottom: 10px; }
     .sec-head h2 { font-size: clamp(24px, 3.2vw, 38px); font-weight: 900; line-height: 1.18; margin-bottom: 12px; }
     .sec-head p { font-size: 14.5px; color: var(--muted); }
@@ -887,7 +893,7 @@
       .brand-logo-wrap img { width: 28px; height: 28px; }
       .brand-title { font-size: 13px; }
       .brand-sub { font-size: 8px; letter-spacing: 1.2px; }
-      .hero { padding: 20px 0 24px; }
+      .hero { padding: 26px 0 42px; }
       .pill-badge { font-size: 9.5px; padding: 4px 10px; margin-bottom: 12px; }
       .hero h1 { font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
       .hero-desc { font-size: 12.8px; line-height: 1.55; margin-bottom: 16px; }
@@ -899,8 +905,8 @@
       .stat-chip span { font-size: 9.5px; }
       .hero-visual { padding: 8px; }
       .floating-tag { font-size: 9px; padding: 4px 8px; }
-      section { padding: 28px 0; }
-      .sec-head { margin-bottom: 20px; }
+      section { padding: 54px 0; }
+      .sec-head { margin-bottom: 26px; }
       .sec-kicker { font-size: 9.5px; margin-bottom: 6px; }
       .sec-head h2 { font-size: 20px; margin-bottom: 8px; }
       .sec-head p { font-size: 12.5px; }
@@ -1236,8 +1242,7 @@
           <p>Khám phá 4 tầng công nghệ hoạt động đồng thời: phần cứng USB trực tiếp, màn hình 120Hz, ma trận 10 điểm chạm độc lập và lớp phím HUD holographic.</p>
         </div>
 
-        <div class="neon-orbit-border reveal">
-          <div class="shark-glass rig3d-shell">
+        <div class="shark-glass rig3d-shell reveal">
             <div class="rig3d-controls">
               <div class="rig3d-pills">
                 <button type="button" class="rig-pill" id="btnRigNormal">
@@ -1308,7 +1313,6 @@
               </div>
             </div>
           </div>
-        </div>
       </div>
     </section>
 
@@ -1513,8 +1517,7 @@
           <p>Quan sát trực quan cách gói tin hình ảnh <strong>120 FPS</strong> và tín hiệu chuột <strong>Raw Input &lt;1.5ms</strong> truyền song song hai chiều qua dây cáp USB-C.</p>
         </div>
 
-        <div class="neon-orbit-border reveal">
-          <div class="shark-glass usb3d-card">
+        <div class="shark-glass usb3d-card reveal">
             <div class="rig3d-controls">
               <div class="rig3d-pills">
                 <button type="button" class="rig-pill active" id="btnUsbMirror">
@@ -1539,7 +1542,6 @@
               </div>
             </div>
           </div>
-        </div>
       </div>
     </section>
 
@@ -1677,8 +1679,7 @@
     <!-- FINAL CTA -->
     <section id="tim-hieu">
       <div class="container">
-        <div class="neon-orbit-border reveal">
-          <div class="shark-glass cta-box tilt-card">
+        <div class="shark-glass cta-box tilt-card reveal">
             <img src="./assets/shark-shield.png" alt="SEA Shark Shield" class="cta-shield" />
             <h2>Sẵn sàng nâng tầm trải nghiệm với <span class="galaxy-text">SEA Shark Mouse</span>?</h2>
             <p>Tham gia cộng đồng Discord chính thức để xem hướng dẫn chi tiết, cập nhật tính năng mới và nhận hỗ trợ nhanh nhất.</p>
@@ -1689,7 +1690,6 @@
               </a>
             </div>
           </div>
-        </div>
       </div>
     </section>
 
