@@ -289,33 +289,56 @@
     .stat-chip span { font-size: 11px; color: var(--muted); font-weight: 600; }
 
     .hero-visual { padding: 14px; }
-    .hero-img-wrap { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 9; background: #030712; border: 1px solid rgba(125, 211, 252, 0.28); }
-    .hero-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
-    .hero-visual:hover .hero-img-wrap img { transform: scale(1.04); }
-    /* Animated Energy Pulses flowing along the USB cable right on top of the Hero Illustration! */
-    .hero-cable-fx {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
+    .hero-img-wrap {
+      position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 10;
+      background:
+        radial-gradient(ellipse 75% 68% at 52% 45%, rgba(14, 165, 233, 0.16), rgba(3, 8, 20, 0.96) 76%),
+        #020612;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      display: flex; align-items: center; justify-content: center;
     }
-    .cable-pulse-1 {
-      stroke-dasharray: 28 190;
-      animation: cableFlow 1.6s linear infinite;
+    .shark-hero-svg {
+      width: 100%; height: 100%; display: block;
     }
-    .cable-pulse-2 {
-      stroke-dasharray: 18 200;
-      animation: cableFlowRev 1.9s linear infinite;
+    /* Smooth light pulse flowing from Phone -> USB Cable -> PC Monitor */
+    .shark-cable-flow {
+      stroke-dasharray: 46 260;
+      animation: sharkCableMove 2.1s linear infinite;
     }
-    @keyframes cableFlow {
-      from { stroke-dashoffset: 218; }
-      to { stroke-dashoffset: 0; }
+    .shark-cable-flow-rev {
+      stroke-dasharray: 28 280;
+      animation: sharkCableMoveRev 2.4s linear infinite;
     }
-    @keyframes cableFlowRev {
+    @keyframes sharkCableMove {
+      from { stroke-dashoffset: 306; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes sharkCableMoveRev {
       from { stroke-dashoffset: 0; }
-      to { stroke-dashoffset: 218; }
+      to   { stroke-dashoffset: 308; }
+    }
+    .shark-key-glow {
+      animation: sharkKeyPulse 2.6s ease-in-out infinite;
+    }
+    .shark-key-glow-2 {
+      animation: sharkKeyPulse 2.6s ease-in-out 0.65s infinite;
+    }
+    @keyframes sharkKeyPulse {
+      0%, 100% { fill: rgba(56, 189, 248, 0.20); stroke: rgba(56, 189, 248, 0.85); }
+      50%      { fill: rgba(56, 189, 248, 0.52); stroke: #e0f2fe; }
+    }
+    .shark-reticle-spin {
+      transform-origin: 410px 168px;
+      animation: spinSlow 14s linear infinite;
+    }
+    .shark-fire-ping {
+      transform-origin: 516px 212px;
+      animation: firePing 2.2s ease-out infinite;
+    }
+    @keyframes firePing {
+      0%   { transform: scale(0.85); opacity: 0.9; }
+      70%  { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
     }
     .floating-tag {
       position: absolute; padding: 7px 13px; border-radius: 12px; z-index: 3;
@@ -653,17 +676,41 @@
     }
     @keyframes beamFlow { 0% { left: -30%; } 100% { left: 100%; } }
     .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; z-index: 1; }
-    .step-card { padding: 28px 24px; }
+    .step-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .step-head-left { display: flex; align-items: center; gap: 10px; }
     .step-num {
-      width: 44px; height: 44px; border-radius: 14px;
+      width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(37, 99, 235, 0.25));
       border: 1.5px solid rgba(125, 211, 252, 0.58);
       display: flex; align-items: center; justify-content: center;
-      font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 800; color: #e0f2fe;
-      margin-bottom: 18px; box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
+      font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 800; color: #e0f2fe;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.26);
     }
-    .step-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; color: #fff; }
-    .step-card p { font-size: 13.5px; color: var(--muted); }
+    .step-pill {
+      font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 800;
+      padding: 4px 9px; border-radius: 999px;
+      background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.34); color: #7dd3fc;
+    }
+    .step-visual {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden;
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(14, 165, 233, 0.16), rgba(3, 9, 22, 0.96) 78%), #030916;
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      position: relative;
+    }
+    .step-visual svg { width: 100%; height: 100%; display: block; }
+    .step-card h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 5px; color: #fff; }
+    .step-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .step-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+    .step-chips span {
+      font-size: 11px; font-weight: 700; color: #bae6fd;
+      padding: 4px 9px; border-radius: 8px;
+      background: rgba(8, 22, 46, 0.72); border: 1px solid rgba(56, 189, 248, 0.24);
+    }
+    @keyframes stepPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    @keyframes stepDrag { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(10px, -6px); } }
+    .step-drag-anim { animation: stepDrag 3s ease-in-out infinite; }
+    .step-glow-anim { animation: stepPulse 2.2s ease-in-out infinite; }
 
     /* ───── Dual-Mode Showcase ───── */
     .mode-switcher { display: flex; justify-content: center; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; }
@@ -874,10 +921,10 @@
       .sec-head h2 { font-size: 20px; margin-bottom: 8px; }
       .sec-head p { font-size: 12.5px; }
       .steps-grid { grid-template-columns: 1fr; gap: 12px; }
-      .step-card { padding: 16px; border-radius: 18px; }
-      .step-num { width: 34px; height: 34px; font-size: 13px; margin-bottom: 10px; border-radius: 10px; }
+      .step-card { padding: 15px; border-radius: 18px; gap: 11px; }
+      .step-num { width: 32px; height: 32px; font-size: 12.5px; border-radius: 10px; }
       .step-card h3 { font-size: 14.5px; margin-bottom: 4px; }
-      .step-card p { font-size: 12.5px; }
+      .step-card p { font-size: 12.2px; }
       .features-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .feat-card { padding: 14px 12px; border-radius: 18px; }
       .feat-icon { width: 34px; height: 34px; border-radius: 11px; margin-bottom: 10px; }
@@ -958,20 +1005,21 @@
         </a>
 
         <div class="nav-links">
+          <a href="#cach-hoat-dong">Hướng dẫn</a>
           <a href="#rig-3d">Mô hình 3D</a>
-          <a href="#usb-3d">Luồng dữ liệu 3D</a>
           <a href="#che-do">2 Chế độ</a>
           <a href="#tinh-nang">Tính năng</a>
           <a href="#faq">Hỏi đáp</a>
         </div>
 
         <div class="nav-right">
-          <button type="button" class="sfx-toggle" id="sfxBtn" title="Bật/tắt âm thanh vũ trụ 3D (nghe qua tai nghe)">
-            <svg id="sfxIconSvg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <button type="button" class="sfx-toggle on" id="sfxBtn" title="Bật/tắt âm thanh vũ trụ 3D (nghe qua tai nghe)">
+            <svg id="sfxIconSvg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             <span id="sfxLabel">Âm thanh 3D</span>
           </button>
-          <a href="#tai-ve" class="btn btn-primary magnetic-btn" style="padding: 9px 18px; font-size: 13px;">
-            Tải V1.0
+          <a href="#" class="btn btn-primary magnetic-btn discord-link" target="_blank" rel="noopener" style="padding: 9px 16px; font-size: 13px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            Tham gia Discord
           </a>
         </div>
       </nav>
@@ -992,13 +1040,13 @@
             Kết nối điện thoại Android với PC qua USB hoặc Wi-Fi — kéo tâm đầm chuẩn PC, đa chạm 10 ngón độc lập, độ trễ cực thấp.
           </p>
           <div class="hero-actions">
-            <a href="#tai-ve" class="btn btn-primary magnetic-btn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Tải SEA Shark
+            <a href="#" class="btn btn-primary magnetic-btn discord-link" target="_blank" rel="noopener">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+              Tham gia Discord
             </a>
-            <a href="#rig-3d" class="btn btn-ghost magnetic-btn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-              Kiến trúc 3D
+            <a href="#cach-hoat-dong" class="btn btn-ghost magnetic-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Hướng dẫn
             </a>
           </div>
           <div class="hero-stats">
@@ -1020,24 +1068,180 @@
         <div class="neon-orbit-border reveal">
           <div class="shark-glass hero-visual tilt-card">
             <div class="hero-img-wrap">
-              <img src="./assets/hero-setup.jpg" alt="Minh họa kết nối điện thoại Android với máy tính qua SEA Shark Mouse" />
-              <!-- Live Glowing Energy Pulses flowing along the USB-C cable right over the Hero Illustration! -->
-              <svg class="hero-cable-fx" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+              <!-- Bespoke SEA Shark Cosmic Animated Hardware SVG: Phone -> Glowing USB Cable -> PC Monitor + Keyboard + Mouse -->
+              <svg class="shark-hero-svg" viewBox="0 0 760 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ kết nối điện thoại Android vào máy tính bằng dây cáp USB SEA Shark Mouse">
                 <defs>
-                  <filter id="glowCable" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="5" result="blur" />
-                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  <filter id="sharkGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="4.5" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
                   </filter>
+                  <linearGradient id="screenBg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#071832"/>
+                    <stop offset="55%" stop-color="#040d1e"/>
+                    <stop offset="100%" stop-color="#06142a"/>
+                  </linearGradient>
+                  <linearGradient id="chassisGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#10203a"/>
+                    <stop offset="100%" stop-color="#060e1d"/>
+                  </linearGradient>
+                  <linearGradient id="cableGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="50%" stop-color="#22d3ee"/>
+                    <stop offset="100%" stop-color="#34d399"/>
+                  </linearGradient>
+                  <pattern id="hudGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(56,189,248,0.09)" stroke-width="1"/>
+                  </pattern>
                 </defs>
-                <path class="cable-pulse-1" d="M 505 432 C 578 430, 588 532, 512 560 C 482 572, 530 618, 668 564" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" filter="url(#glowCable)" />
-                <path class="cable-pulse-2" d="M 505 432 C 578 430, 588 532, 512 560 C 482 572, 530 618, 668 564" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" filter="url(#glowCable)" />
+
+                <!-- Subtle ambient spotlight behind monitor -->
+                <ellipse cx="410" cy="180" rx="220" ry="125" fill="rgba(14,165,233,0.12)"/>
+
+                <!-- ══════ 1. USB-C CABLE: PHONE -> PC MONITOR (Base + Animated Light Pulses) ══════ -->
+                <!-- Base dark cable -->
+                <path id="usbMainPath" d="M 134 334 L 134 374 C 134 398, 152 406, 178 406 L 368 406 C 396 406, 410 392, 410 364 L 410 278" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="4" stroke-linecap="round"/>
+                <!-- Glowing light beam traveling Phone -> PC -->
+                <path d="M 134 334 L 134 374 C 134 398, 152 406, 178 406 L 368 406 C 396 406, 410 392, 410 364 L 410 278" fill="none" stroke="url(#cableGrad)" stroke-width="4.5" stroke-linecap="round" class="shark-cable-flow" filter="url(#sharkGlow)"/>
+                <!-- Moving bright energy orb Phone -> PC -->
+                <circle r="4.5" fill="#e0f2fe" filter="url(#sharkGlow)">
+                  <animateMotion dur="2.1s" repeatCount="indefinite" path="M 134 334 L 134 374 C 134 398, 152 406, 178 406 L 368 406 C 396 406, 410 392, 410 364 L 410 278"/>
+                </circle>
+
+                <!-- Secondary return signal cable: Mouse/Keyboard -> Phone (Emerald Raw Input) -->
+                <path d="M 618 358 L 618 386 C 618 416, 594 424, 560 424 L 178 424 C 144 424, 134 408, 134 374 L 134 334" fill="none" stroke="rgba(52,211,153,0.16)" stroke-width="2.5" stroke-dasharray="4 6"/>
+                <circle r="3.5" fill="#34d399" filter="url(#sharkGlow)">
+                  <animateMotion dur="2.5s" repeatCount="indefinite" path="M 618 358 L 618 386 C 618 416, 594 424, 560 424 L 178 424 C 144 424, 134 408, 134 374 L 134 334"/>
+                </circle>
+
+                <!-- ══════ 2. LEFT: ANDROID SMARTPHONE ══════ -->
+                <g>
+                  <!-- Phone outer body -->
+                  <rect x="86" y="182" width="96" height="152" rx="18" fill="url(#chassisGrad)" stroke="rgba(125,211,252,0.52)" stroke-width="2"/>
+                  <!-- Inner OLED screen -->
+                  <rect x="93" y="191" width="82" height="134" rx="12" fill="url(#screenBg)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
+                  <rect x="93" y="191" width="82" height="134" rx="12" fill="url(#hudGrid)"/>
+                  <!-- Top punch-hole camera -->
+                  <circle cx="134" cy="200" r="2.6" fill="#0f2544" stroke="rgba(125,211,252,0.4)" stroke-width="0.8"/>
+                  <!-- SEA Shark Shield inside Phone -->
+                  <image href="./assets/shark-shield.png" x="112" y="226" width="44" height="44" opacity="0.95"/>
+                  <!-- USB active pill -->
+                  <rect x="108" y="286" width="52" height="16" rx="8" fill="rgba(14,165,233,0.20)" stroke="rgba(56,189,248,0.55)" stroke-width="1"/>
+                  <text x="134" y="297" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800">USB ADB</text>
+                  <!-- USB-C plug connector -->
+                  <rect x="126" y="332" width="16" height="11" rx="3" fill="#38bdf8" filter="url(#sharkGlow)"/>
+                </g>
+
+                <!-- ══════ 3. CENTER-TOP: GAMING PC MONITOR ══════ -->
+                <g>
+                  <!-- Monitor stand -->
+                  <path d="M 388 262 L 432 262 L 442 288 L 378 288 Z" fill="#0b182e" stroke="rgba(125,211,252,0.32)" stroke-width="1.2"/>
+                  <rect x="358" y="286" width="104" height="7" rx="3.5" fill="#102240" stroke="rgba(125,211,252,0.4)" stroke-width="1"/>
+
+                  <!-- Monitor bezel -->
+                  <rect x="248" y="66" width="324" height="198" rx="16" fill="url(#chassisGrad)" stroke="rgba(125,211,252,0.55)" stroke-width="2"/>
+                  <!-- Display panel -->
+                  <rect x="258" y="76" width="304" height="178" rx="10" fill="url(#screenBg)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
+                  <rect x="258" y="76" width="304" height="178" rx="10" fill="url(#hudGrid)"/>
+
+                  <!-- Live HUD status bar inside Monitor -->
+                  <rect x="270" y="88" width="104" height="18" rx="6" fill="rgba(4,16,34,0.85)" stroke="rgba(56,189,248,0.45)" stroke-width="1"/>
+                  <circle cx="281" cy="97" r="3.2" fill="#34d399" filter="url(#sharkGlow)"/>
+                  <text x="290" y="100" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800">SHARK AIM • 120FPS</text>
+
+                  <!-- Center Animated Tactical Crosshair Reticle -->
+                  <g class="shark-reticle-spin">
+                    <circle cx="410" cy="168" r="24" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.4" stroke-dasharray="6 5"/>
+                  </g>
+                  <circle cx="410" cy="168" r="14" fill="rgba(14,165,233,0.12)" stroke="#38bdf8" stroke-width="1.6"/>
+                  <line x1="386" y1="168" x2="401" y2="168" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+                  <line x1="419" y1="168" x2="434" y2="168" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+                  <line x1="410" y1="144" x2="410" y2="159" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+                  <line x1="410" y1="177" x2="410" y2="192" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="410" cy="168" r="2.8" fill="#34d399" filter="url(#sharkGlow)"/>
+
+                  <!-- Bottom-Left Virtual WASD Wheel inside Monitor -->
+                  <circle cx="308" cy="210" r="24" fill="rgba(14,165,233,0.08)" stroke="rgba(56,189,248,0.55)" stroke-width="1.4" stroke-dasharray="4 3"/>
+                  <circle cx="308" cy="210" r="6" fill="rgba(52,211,153,0.35)" stroke="#34d399" stroke-width="1.4"/>
+                  <text x="308" y="193" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="800">W</text>
+                  <text x="308" y="232" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="800">S</text>
+                  <text x="290" y="213" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="800">A</text>
+                  <text x="326" y="213" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="800">D</text>
+
+                  <!-- Bottom-Right Pulsing Fire Button (LMB) inside Monitor -->
+                  <circle cx="516" cy="212" r="16" fill="none" stroke="#34d399" stroke-width="1.6" class="shark-fire-ping"/>
+                  <circle cx="516" cy="212" r="15" fill="rgba(16,185,129,0.22)" stroke="#34d399" stroke-width="1.8"/>
+                  <text x="516" y="215" text-anchor="middle" fill="#ecfdf5" font-family="JetBrains Mono, monospace" font-size="8" font-weight="900">LMB</text>
+
+                  <!-- Scope RMB button -->
+                  <circle cx="530" cy="166" r="12" fill="rgba(14,165,233,0.20)" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="530" y="169" text-anchor="middle" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800">RMB</text>
+                </g>
+
+                <!-- ══════ 4. CENTER-BOTTOM: MECHANICAL KEYBOARD WITH GLOWING WASD ══════ -->
+                <g>
+                  <rect x="256" y="308" width="276" height="84" rx="14" fill="url(#chassisGrad)" stroke="rgba(125,211,252,0.45)" stroke-width="1.8"/>
+                  <!-- Subtle key rows -->
+                  <g fill="rgba(255,255,255,0.05)" stroke="rgba(148,163,184,0.20)" stroke-width="1">
+                    <!-- Row 1 -->
+                    <rect x="268" y="319" width="16" height="14" rx="3"/><rect x="288" y="319" width="16" height="14" rx="3"/>
+                    <rect x="308" y="319" width="16" height="14" rx="3"/><rect x="328" y="319" width="16" height="14" rx="3"/>
+                    <rect x="348" y="319" width="16" height="14" rx="3"/><rect x="368" y="319" width="16" height="14" rx="3"/>
+                    <rect x="388" y="319" width="16" height="14" rx="3"/><rect x="408" y="319" width="16" height="14" rx="3"/>
+                    <rect x="428" y="319" width="16" height="14" rx="3"/><rect x="448" y="319" width="16" height="14" rx="3"/>
+                    <rect x="468" y="319" width="16" height="14" rx="3"/><rect x="488" y="319" width="32" height="14" rx="3"/>
+                    <!-- Row 2 right side -->
+                    <rect x="268" y="338" width="22" height="14" rx="3"/>
+                    <rect x="334" y="338" width="16" height="14" rx="3"/><rect x="354" y="338" width="16" height="14" rx="3"/>
+                    <rect x="374" y="338" width="16" height="14" rx="3"/><rect x="394" y="338" width="16" height="14" rx="3"/>
+                    <rect x="414" y="338" width="16" height="14" rx="3"/><rect x="434" y="338" width="16" height="14" rx="3"/>
+                    <rect x="454" y="338" width="16" height="14" rx="3"/><rect x="474" y="338" width="16" height="14" rx="3"/>
+                    <rect x="494" y="338" width="26" height="14" rx="3"/>
+                    <!-- Row 3 -->
+                    <rect x="268" y="357" width="18" height="14" rx="3"/>
+                    <rect x="350" y="357" width="16" height="14" rx="3"/><rect x="370" y="357" width="16" height="14" rx="3"/>
+                    <rect x="390" y="357" width="16" height="14" rx="3"/><rect x="410" y="357" width="16" height="14" rx="3"/>
+                    <rect x="430" y="357" width="16" height="14" rx="3"/><rect x="450" y="357" width="16" height="14" rx="3"/>
+                    <rect x="470" y="357" width="16" height="14" rx="3"/><rect x="490" y="357" width="30" height="14" rx="3"/>
+                    <!-- Spacebar -->
+                    <rect x="332" y="375" width="122" height="11" rx="3"/>
+                  </g>
+
+                  <!-- GLOWING SEA SHARK WASD KEYS -->
+                  <g filter="url(#sharkGlow)">
+                    <rect x="312" y="338" width="18" height="15" rx="4" class="shark-key-glow" stroke-width="1.4"/>
+                    <rect x="291" y="357" width="18" height="15" rx="4" class="shark-key-glow-2" stroke-width="1.4"/>
+                    <rect x="312" y="357" width="18" height="15" rx="4" class="shark-key-glow" stroke-width="1.4"/>
+                    <rect x="333" y="357" width="18" height="15" rx="4" class="shark-key-glow-2" stroke-width="1.4"/>
+                  </g>
+                  <g fill="#f0f9ff" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="900" text-anchor="middle">
+                    <text x="321" y="348.5">W</text>
+                    <text x="300" y="367.5">A</text>
+                    <text x="321" y="367.5">S</text>
+                    <text x="342" y="367.5">D</text>
+                  </g>
+                </g>
+
+                <!-- ══════ 5. RIGHT: PRO GAMING MOUSE WITH GLOWING LMB + SCROLL ══════ -->
+                <g>
+                  <rect x="582" y="256" width="72" height="114" rx="34" fill="url(#chassisGrad)" stroke="rgba(125,211,252,0.52)" stroke-width="2"/>
+                  <!-- Glowing LMB click zone -->
+                  <path d="M 618 258 L 618 302 L 584 302 L 584 290 C 584 270, 598 258, 618 258 Z" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="1.4"/>
+                  <!-- Divider line -->
+                  <line x1="618" y1="258" x2="618" y2="302" stroke="rgba(125,211,252,0.45)" stroke-width="1.2"/>
+                  <line x1="584" y1="302" x2="652" y2="302" stroke="rgba(125,211,252,0.28)" stroke-width="1"/>
+                  <!-- Glowing scroll wheel -->
+                  <rect x="614.5" y="272" width="7" height="18" rx="3.5" fill="#38bdf8" filter="url(#sharkGlow)"/>
+                  <!-- Mouse logo accent -->
+                  <circle cx="618" cy="336" r="6" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="1.2"/>
+                </g>
               </svg>
+
               <div class="floating-tag tl">
                 <span class="pulse-dot"></span>
                 USB Direct • Raw Input 500Hz
               </div>
               <div class="floating-tag br">
-                10 Pointer ID • Không kẹt tâm
+                10 Pointer ID • Mượt chuẩn PC
               </div>
             </div>
           </div>
@@ -1130,34 +1334,156 @@
       </div>
     </section>
 
-    <!-- HOW IT WORKS -->
+    <!-- HOW IT WORKS / HƯỚNG DẪN 3 BƯỚC -->
     <section id="cach-hoat-dong">
       <div class="container">
         <div class="sec-head reveal">
-          <span class="sec-kicker scramble-text" data-text="CÁCH HOẠT ĐỘNG">CÁCH HOẠT ĐỘNG</span>
+          <span class="sec-kicker scramble-text" data-text="HƯỚNG DẪN NHANH">HƯỚNG DẪN NHANH</span>
           <h2>Chỉ 3 bước đơn giản — cắm là chiến</h2>
-          <p>Không cần cài phần mềm nặng trên điện thoại, không cần Root máy, tương thích hầu hết các dòng Android (Samsung, Xiaomi, Oppo, Vivo, Pixel…).</p>
+          <p>Không cần Root máy, không cần cài app nặng — tương thích hầu hết các dòng Android hiện nay.</p>
         </div>
 
         <div class="steps-wrap">
           <div class="energy-beam" aria-hidden="true"></div>
           <div class="steps-grid">
+            <!-- BƯỚC 01 -->
             <article class="shark-glass step-card tilt-card reveal">
-              <div class="step-num">01</div>
-              <h3>Cắm cáp USB / Wi-Fi</h3>
-              <p>Bật Gỡ lỗi USB, cắm vào PC — tự nhận diện ngay không cần Root.</p>
+              <div class="step-head">
+                <div class="step-head-left">
+                  <div class="step-num">01</div>
+                  <h3>Cắm cáp USB / Wi-Fi</h3>
+                </div>
+                <span class="step-pill">KẾT NỐI</span>
+              </div>
+
+              <div class="step-visual">
+                <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa bước 1 bật Gỡ lỗi USB và cắm cáp vào PC">
+                  <!-- Animated USB cable Phone -> PC -->
+                  <path d="M 108 98 L 196 98" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M 108 98 L 196 98" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" class="shark-cable-flow"/>
+                  <circle r="3.5" fill="#e0f2fe">
+                    <animateMotion dur="1.7s" repeatCount="indefinite" path="M 108 98 L 196 98"/>
+                  </circle>
+
+                  <!-- Phone -->
+                  <rect x="34" y="34" width="70" height="114" rx="13" fill="#09162b" stroke="rgba(125,211,252,0.55)" stroke-width="1.8"/>
+                  <rect x="40" y="42" width="58" height="98" rx="8" fill="#040d1d" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+                  <!-- USB Debug Toggle ON -->
+                  <text x="69" y="68" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">USB DEBUG</text>
+                  <rect x="52" y="76" width="34" height="16" rx="8" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="1.4"/>
+                  <circle cx="78" cy="84" r="5.5" fill="#34d399" class="step-glow-anim"/>
+                  <text x="69" y="114" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800">ADB ON</text>
+                  <!-- USB Plug -->
+                  <rect x="103" y="92" width="9" height="12" rx="2.5" fill="#38bdf8"/>
+
+                  <!-- PC / Laptop -->
+                  <rect x="198" y="46" width="88" height="62" rx="9" fill="#09162b" stroke="rgba(125,211,252,0.55)" stroke-width="1.8"/>
+                  <rect x="204" y="52" width="76" height="50" rx="5" fill="#040d1d" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+                  <path d="M 188 112 L 296 112 L 288 122 L 196 122 Z" fill="#0e203d" stroke="rgba(125,211,252,0.4)" stroke-width="1.2"/>
+                  <!-- Connected Checkmark -->
+                  <circle cx="242" cy="74" r="13" fill="rgba(16,185,129,0.2)" stroke="#34d399" stroke-width="1.6"/>
+                  <polyline points="236,74 240,78 249,69" fill="none" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="242" y="96" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="800">CONNECTED</text>
+                </svg>
+              </div>
+
+              <p>Bật <strong>Gỡ lỗi USB</strong> trong cài đặt Android rồi cắm cáp vào PC — app tự động nhận thiết bị ngay.</p>
+              <div class="step-chips">
+                <span>Không cần Root</span>
+                <span>Tự nhận USB / Wi-Fi</span>
+              </div>
             </article>
 
+            <!-- BƯỚC 02 -->
             <article class="shark-glass step-card tilt-card reveal">
-              <div class="step-num">02</div>
-              <h3>Chọn chế độ chạy</h3>
-              <p><strong>Chiếu màn 120 FPS</strong> lên PC hoặc <strong>Không xuất màn 0ms</strong> siêu mát.</p>
+              <div class="step-head">
+                <div class="step-head-left">
+                  <div class="step-num">02</div>
+                  <h3>Chọn chế độ chạy</h3>
+                </div>
+                <span class="step-pill">2 CHẾ ĐỘ</span>
+              </div>
+
+              <div class="step-visual">
+                <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa bước 2 chọn chế độ Chiếu màn 120FPS hoặc Không xuất màn 0ms">
+                  <!-- Left Option: Chiếu màn 120 FPS (Highlighted) -->
+                  <rect x="24" y="34" width="126" height="112" rx="14" fill="rgba(14,165,233,0.14)" stroke="#38bdf8" stroke-width="1.8"/>
+                  <rect x="52" y="52" width="70" height="44" rx="6" fill="#06142a" stroke="#7dd3fc" stroke-width="1.4"/>
+                  <line x1="76" y1="102" x2="98" y2="102" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="87" cy="74" r="9" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
+                  <circle cx="87" cy="74" r="2.2" fill="#34d399"/>
+                  <text x="87" y="122" text-anchor="middle" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="900">120 FPS</text>
+                  <text x="87" y="135" text-anchor="middle" fill="#7dd3fc" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700">Chiếu màn PC</text>
+
+                  <!-- Right Option: Không xuất màn 0ms -->
+                  <rect x="170" y="34" width="126" height="112" rx="14" fill="rgba(16,185,129,0.10)" stroke="rgba(52,211,153,0.68)" stroke-width="1.6"/>
+                  <rect x="206" y="54" width="54" height="38" rx="7" fill="#041819" stroke="#34d399" stroke-width="1.4"/>
+                  <circle cx="233" cy="73" r="6" fill="rgba(52,211,153,0.28)" stroke="#34d399" stroke-width="1.4" class="step-glow-anim"/>
+                  <text x="233" y="122" text-anchor="middle" fill="#ecfdf5" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="900">0MS DIRECT</text>
+                  <text x="233" y="135" text-anchor="middle" fill="#6ee7b7" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700">Không xuất màn</text>
+
+                  <!-- Center divider badge -->
+                  <circle cx="160" cy="90" r="11" fill="#071326" stroke="rgba(186,230,253,0.45)" stroke-width="1.2"/>
+                  <text x="160" y="93" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="800">OR</text>
+                </svg>
+              </div>
+
+              <p>Chọn <strong>Chiếu màn 120 FPS</strong> để chơi màn lớn trên PC, hoặc <strong>Không xuất màn 0ms</strong> để máy siêu mát.</p>
+              <div class="step-chips">
+                <span>Chiếu màn 120 FPS</span>
+                <span>Trực tiếp 0ms</span>
+              </div>
             </article>
 
+            <!-- BƯỚC 03 -->
             <article class="shark-glass step-card tilt-card reveal">
-              <div class="step-num">03</div>
-              <h3>Chỉnh HUD &amp; Chiến</h3>
-              <p>Bấm <span class="mono" style="color:#7dd3fc">F2</span> kéo thả nút, chỉnh nhanh độ nhạy X/Y trên Bong bóng nổi.</p>
+              <div class="step-head">
+                <div class="step-head-left">
+                  <div class="step-num">03</div>
+                  <h3>Chỉnh HUD &amp; Chiến</h3>
+                </div>
+                <span class="step-pill">F2 HUD</span>
+              </div>
+
+              <div class="step-visual">
+                <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa bước 3 bấm F2 kéo thả nút HUD và chỉnh độ nhạy trên Bong bóng nổi">
+                  <!-- Landscape Game Window -->
+                  <rect x="24" y="28" width="272" height="124" rx="14" fill="#061226" stroke="rgba(125,211,252,0.5)" stroke-width="1.8"/>
+                  <!-- F2 badge top-left -->
+                  <rect x="36" y="40" width="66" height="18" rx="6" fill="rgba(14,165,233,0.22)" stroke="#38bdf8" stroke-width="1.2"/>
+                  <text x="69" y="52" text-anchor="middle" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="900">F2 • EDIT HUD</text>
+
+                  <!-- Floating Bubble top-right -->
+                  <circle cx="272" cy="52" r="12" fill="rgba(14,165,233,0.24)" stroke="#38bdf8" stroke-width="1.6" class="step-glow-anim"/>
+                  <circle cx="272" cy="52" r="4.5" fill="#7dd3fc"/>
+
+                  <!-- Virtual WASD Ring -->
+                  <circle cx="80" cy="112" r="24" fill="rgba(14,165,233,0.08)" stroke="rgba(56,189,248,0.65)" stroke-width="1.4" stroke-dasharray="4 3"/>
+                  <circle cx="80" cy="112" r="5" fill="#34d399"/>
+                  <text x="80" y="96" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800">W</text>
+                  <text x="80" y="133" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800">S</text>
+                  <text x="63" y="115" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800">A</text>
+                  <text x="97" y="115" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800">D</text>
+
+                  <!-- Animated Draggable LMB Button + Cursor -->
+                  <g class="step-drag-anim">
+                    <circle cx="222" cy="112" r="17" fill="rgba(16,185,129,0.24)" stroke="#34d399" stroke-width="1.8"/>
+                    <text x="222" y="115" text-anchor="middle" fill="#ecfdf5" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="900">LMB</text>
+                    <!-- Mouse cursor icon -->
+                    <polygon points="234,118 234,134 239,129 245,131" fill="#e0f2fe" stroke="#030916" stroke-width="0.9"/>
+                  </g>
+
+                  <!-- Secondary RMB button -->
+                  <circle cx="256" cy="86" r="12" fill="rgba(14,165,233,0.18)" stroke="#38bdf8" stroke-width="1.4"/>
+                  <text x="256" y="89" text-anchor="middle" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800">RMB</text>
+                </svg>
+              </div>
+
+              <p>Bấm <span class="mono" style="color:#7dd3fc">F2</span> kéo thả nút khớp giao diện game, tinh chỉnh nhanh độ nhạy X/Y trên <strong>Bong bóng nổi</strong>.</p>
+              <div class="step-chips">
+                <span>Kéo thả trực quan</span>
+                <span>Bong bóng chỉnh X/Y</span>
+              </div>
             </article>
           </div>
         </div>
@@ -1198,7 +1524,7 @@
       <div class="container">
         <div class="sec-head reveal">
           <span class="sec-kicker scramble-text" data-text="MÔ PHỎNG 3D LUỒNG DỮ LIỆU USB">MÔ PHỎNG 3D LUỒNG DỮ LIỆU USB</span>
-          <h2>Sân khấu 3D <span class="galaxy-text">Điện Thoại ↔ Dây Cáp ↔ Máy Tính</span></h2>
+          <h2>Mô phỏng 3D <span class="galaxy-text">cách hoạt động</span></h2>
           <p>Quan sát trực quan cách gói tin hình ảnh <strong>120 FPS</strong> và tín hiệu chuột <strong>Raw Input &lt;1.5ms</strong> truyền song song hai chiều qua dây cáp USB-C.</p>
         </div>
 
@@ -1272,7 +1598,7 @@
               <span class="feat-metric">1 CHẠM</span>
             </div>
             <h3>Bong Bóng chỉnh nhanh</h3>
-            <p>Chỉnh X/Y, tắt màn ĐT và fix kẹt tâm <span class="mono" style="color:#7dd3fc">F4</span> ngay trong trận.</p>
+            <p>Chỉnh độ nhạy X/Y, tắt màn ĐT &amp; bật/tắt HUD ngay trong trận.</p>
           </article>
 
           <article class="shark-glass feat-card tilt-card reveal">
@@ -1300,12 +1626,12 @@
           <article class="shark-glass feat-card tilt-card reveal">
             <div class="feat-top-row">
               <div class="feat-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               </div>
-              <span class="feat-metric">HWID</span>
+              <span class="feat-metric">UPDATE</span>
             </div>
-            <h3>Bảo mật &amp; Auto-Update</h3>
-            <p>Khóa bản quyền theo phần cứng &amp; tự động cập nhật phiên bản mới.</p>
+            <h3>Tự động cập nhật</h3>
+            <p>Kiểm tra và tự động nâng cấp phiên bản mới trực tiếp ngay trong app.</p>
           </article>
         </div>
       </div>
@@ -1320,7 +1646,7 @@
         </div>
 
         <div class="faq-list reveal">
-          <div class="faq-item open">
+          <div class="faq-item">
             <button type="button" class="faq-q">
               <span>Điện thoại có cần Root hay can thiệp vào file game không?</span>
               <span class="chev">⌄</span>
@@ -1364,20 +1690,17 @@
     </section>
 
     <!-- FINAL CTA -->
-    <section id="tai-ve">
+    <section id="tim-hieu">
       <div class="container">
         <div class="neon-orbit-border reveal">
           <div class="shark-glass cta-box tilt-card">
             <img src="./assets/shark-shield.png" alt="SEA Shark Shield" class="cta-shield" />
             <h2>Sẵn sàng nâng tầm trải nghiệm với <span class="galaxy-text">SEA Shark Mouse</span>?</h2>
-            <p>Cài đặt gọn nhẹ trong 10 giây, nhận Key bản quyền chính hãng từ Admin và bắt đầu chiến game mượt như PC ngay hôm nay.</p>
+            <p>Tham gia cộng đồng Discord chính thức để xem hướng dẫn chi tiết, cập nhật tính năng mới và nhận hỗ trợ nhanh nhất.</p>
             <div class="hero-actions" style="justify-content: center; margin-bottom: 0;">
-              <a id="downloadLink" href="#" class="btn btn-primary magnetic-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Tải SEA Shark Mouse V1.0.0 (.exe)
-              </a>
-              <a id="contactLink" href="#" class="btn btn-ghost magnetic-btn">
-                Liên hệ Admin nhận Key
+              <a href="#" class="btn btn-primary magnetic-btn discord-link" target="_blank" rel="noopener">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                Tham gia Discord
               </a>
             </div>
           </div>
@@ -1394,22 +1717,22 @@
 
   <script>
     /* =====================================================================
-       CẤU HÌNH LINK CỦA BẠN (Sửa 2 đường dẫn bên dưới trước khi đưa lên web)
+       CẤU HÌNH LINK DISCORD CỦA BẠN (Chỉ cần sửa 1 dòng bên dưới)
        ===================================================================== */
     const SITE_CONFIG = {
-      downloadUrl: "https://github.com/", // Dán link tải file SEA Shark mouse_1.0.0_x64-setup.exe
-      contactUrl: "https://zalo.me/",     // Dán link Zalo / Facebook / Telegram của Admin
+      discordUrl: "https://discord.gg/", // <-- Dán link mời Discord của bạn vào đây
     };
-    document.getElementById("downloadLink").href = SITE_CONFIG.downloadUrl;
-    document.getElementById("contactLink").href = SITE_CONFIG.contactUrl;
+    document.querySelectorAll(".discord-link").forEach((el) => {
+      el.href = SITE_CONFIG.discordUrl;
+    });
 
-    /* ───── 0. Binaural 3D Spatial Cosmic Space Sound Engine (Web Audio API — Best with Headphones!) ───── */
-    let sfxEnabled = false;
+    /* ───── 0. Binaural 3D Spatial Cosmic Space Sound Engine (Default ON, Loud & Crystal Clear!) ───── */
+    let sfxEnabled = true;
     let audioCtx = null;
     let masterGain = null;
     let spacePanner = null;
     let delayNode = null;
-    let droneStarted = false;
+    let audioStartedOnce = false;
     let chimeTimer = null;
     const sfxBtn = document.getElementById("sfxBtn");
     const sfxIconSvg = document.getElementById("sfxIconSvg");
@@ -1420,9 +1743,18 @@
       if (!AC) return;
       audioCtx = new AC();
 
+      // Master compressor for loud, punchy, zero-clipping clarity on headphones & mobile speakers
+      const compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 4;
+      compressor.attack.value = 0.008;
+      compressor.release.value = 0.2;
+      compressor.connect(audioCtx.destination);
+
       masterGain = audioCtx.createGain();
       masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      masterGain.connect(audioCtx.destination);
+      masterGain.connect(compressor);
 
       // Stereo panner that gently follows mouse/3D movement across Left <-> Right headphones
       spacePanner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
@@ -1431,38 +1763,39 @@
 
       // Spacious cosmic echo feedback bus
       delayNode = audioCtx.createDelay(1.2);
-      delayNode.delayTime.value = 0.42;
+      delayNode.delayTime.value = 0.40;
       const fbGain = audioCtx.createGain();
-      fbGain.gain.value = 0.36;
+      fbGain.gain.value = 0.40;
       const wetFilter = audioCtx.createBiquadFilter();
       wetFilter.type = "lowpass";
-      wetFilter.frequency.value = 1800;
+      wetFilter.frequency.value = 2600;
       delayNode.connect(wetFilter);
       wetFilter.connect(fbGain);
       fbGain.connect(delayNode);
       wetFilter.connect(masterGain);
 
-      // Deep Interstellar-style Warm Cosmic Drone (55Hz A1 + 82.4Hz E2 + 110.2Hz detuned A2)
+      // Rich Interstellar-style Cosmic Space Drone (clear low-end + warm mid presence + airy shimmer)
       const droneFilter = audioCtx.createBiquadFilter();
       droneFilter.type = "lowpass";
-      droneFilter.frequency.value = 310;
-      droneFilter.Q.value = 1.6;
+      droneFilter.frequency.value = 520;
+      droneFilter.Q.value = 1.5;
       droneFilter.connect(busIn);
 
       // Slow cosmic breathing LFO modulating the drone filter
       const lfo = audioCtx.createOscillator();
       const lfoGain = audioCtx.createGain();
-      lfo.frequency.value = 0.11;
-      lfoGain.gain.value = 140;
+      lfo.frequency.value = 0.13;
+      lfoGain.gain.value = 210;
       lfo.connect(lfoGain);
       lfoGain.connect(droneFilter.frequency);
       lfo.start();
 
       [
-        { f: 55.0,  type: "sine",     g: 0.22 },
-        { f: 82.41, type: "triangle", g: 0.08 },
-        { f: 110.3, type: "sine",     g: 0.10 },
-        { f: 164.8, type: "sine",     g: 0.045 },
+        { f: 55.0,   type: "sine",     g: 0.34 },
+        { f: 82.41,  type: "triangle", g: 0.16 },
+        { f: 110.3,  type: "sine",     g: 0.20 },
+        { f: 164.81, type: "triangle", g: 0.11 },
+        { f: 220.4,  type: "sine",     g: 0.085 },
       ].forEach((layer) => {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -1473,12 +1806,10 @@
         g.connect(droneFilter);
         osc.start();
       });
-
-      droneStarted = true;
     }
 
-    function playCosmicChime(freq, panVal = 0, vol = 0.055, dur = 2.1) {
-      if (!sfxEnabled || !audioCtx || !masterGain) return;
+    function playCosmicChime(freq, panVal = 0, vol = 0.12, dur = 2.3) {
+      if (!sfxEnabled || !audioCtx || !masterGain || audioCtx.state !== "running") return;
       try {
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
@@ -1492,17 +1823,17 @@
         osc2.frequency.setValueAtTime(freq * 1.5, now); // Ethereal fifth shimmer
 
         env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(vol, now + 0.18);
+        env.gain.linearRampToValueAtTime(vol, now + 0.14);
         env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
         const g2 = audioCtx.createGain();
-        g2.gain.value = 0.22;
+        g2.gain.value = 0.28;
         osc.connect(env);
         osc2.connect(g2);
         g2.connect(env);
 
         if (pan) {
-          pan.pan.setValueAtTime(Math.max(-0.9, Math.min(0.9, panVal)), now);
+          pan.pan.setValueAtTime(Math.max(-0.92, Math.min(0.92, panVal)), now);
           env.connect(pan);
           pan.connect(masterGain);
           if (delayNode) pan.connect(delayNode);
@@ -1521,15 +1852,15 @@
     function scheduleStarChimes() {
       if (chimeTimer) clearTimeout(chimeTimer);
       if (!sfxEnabled) return;
-      const notes = [440, 554.37, 659.25, 739.99, 880, 1108.73]; // Lush A-major/pentatonic cosmic scale
+      const notes = [440, 554.37, 659.25, 739.99, 880, 1108.73]; // Lush cosmic scale
       const f = notes[Math.floor(Math.random() * notes.length)];
-      const pan = (Math.random() - 0.5) * 1.65; // Wide stereo left/right headphone placement
-      playCosmicChime(f, pan, 0.042, 2.4);
-      chimeTimer = setTimeout(scheduleStarChimes, 3400 + Math.random() * 3800);
+      const pan = (Math.random() - 0.5) * 1.75; // Wide stereo left/right headphone placement
+      playCosmicChime(f, pan, 0.105, 2.5);
+      chimeTimer = setTimeout(scheduleStarChimes, 2800 + Math.random() * 3200);
     }
 
-    function playTone(freq, endFreq, dur = 0.22, type = "sine", vol = 0.07) {
-      if (!sfxEnabled || !audioCtx || !masterGain) return;
+    function playTone(freq, endFreq, dur = 0.22, type = "sine", vol = 0.13) {
+      if (!sfxEnabled || !audioCtx || !masterGain || audioCtx.state !== "running") return;
       try {
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
@@ -1539,7 +1870,7 @@
         osc.frequency.setValueAtTime(freq, now);
         osc.frequency.exponentialRampToValueAtTime(Math.max(50, endFreq), now + dur);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+        gain.gain.linearRampToValueAtTime(Math.min(0.24, vol * 1.85), now + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
         osc.connect(gain);
         if (pan) {
@@ -1556,6 +1887,42 @@
       } catch {}
     }
 
+    function activateCosmicAudio(withIntroChime = true) {
+      if (!sfxEnabled) return;
+      initCosmicAudio();
+      if (!audioCtx || !masterGain) return;
+      const startNow = () => {
+        if (!sfxEnabled || !audioCtx || audioCtx.state !== "running") return;
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.exponentialRampToValueAtTime(0.90, now + 0.85);
+        if (!audioStartedOnce || withIntroChime) {
+          audioStartedOnce = true;
+          playCosmicChime(554.37, -0.45, 0.12, 1.9);
+          setTimeout(() => playCosmicChime(659.25, 0.45, 0.11, 2.1), 170);
+        }
+        scheduleStarChimes();
+      };
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().then(startNow).catch(() => {});
+      } else {
+        startNow();
+      }
+    }
+
+    // Try starting immediately on load, and auto-unlock seamlessly on the very first interaction if browser blocks autoplay
+    activateCosmicAudio(true);
+    const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
+    const unlockOnce = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest("#sfxBtn")) return;
+      if (sfxEnabled) activateCosmicAudio(false);
+      if (audioCtx && audioCtx.state === "running") {
+        unlockEvents.forEach((ev) => window.removeEventListener(ev, unlockOnce));
+      }
+    };
+    unlockEvents.forEach((ev) => window.addEventListener(ev, unlockOnce, { passive: true }));
+
     sfxBtn.addEventListener("click", () => {
       sfxEnabled = !sfxEnabled;
       sfxBtn.classList.toggle("on", sfxEnabled);
@@ -1565,24 +1932,14 @@
           : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
       }
       if (sfxEnabled) {
-        initCosmicAudio();
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-        if (masterGain && audioCtx) {
-          const now = audioCtx.currentTime;
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-          masterGain.gain.exponentialRampToValueAtTime(0.45, now + 1.1);
-        }
-        playCosmicChime(554.37, -0.4, 0.06, 1.8);
-        setTimeout(() => playCosmicChime(659.25, 0.4, 0.055, 2.0), 180);
-        scheduleStarChimes();
+        activateCosmicAudio(true);
       } else {
         if (chimeTimer) clearTimeout(chimeTimer);
         if (masterGain && audioCtx) {
           const now = audioCtx.currentTime;
           masterGain.gain.cancelScheduledValues(now);
           masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
         }
       }
     });
@@ -1756,7 +2113,7 @@
     }
 
     /* ───── 5. Kinetic Cyber-Decode Scramble + Counters ───── */
-    const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789⚡";
+    const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     const scrambleIO = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
